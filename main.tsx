@@ -4,6 +4,8 @@ import React, {
   useRef,
   useLayoutEffect,
 } from "react";
+import { mountCloud } from "./cloud/client.ts";
+import { capture, replaceLocal, restored } from "./workspace.ts";
 import { createRoot } from "react-dom/client";
 import {
   Maximize,
@@ -417,12 +419,15 @@ function App() {
   const [english, language] = state(false);
   en = english;
   const [page, show] = state(current);
-  const [s, set] = state(initial);
+  const [boot] = state(restored);
+  const replacing = useRef(false);
+  const [s, set] = state(boot?.editor ?? initial);
   const [draft, setDraft] = state<ReturnType<typeof newPoster> | null>(null);
   const poster = React.useMemo(() => draft ?? newPoster(s, en), [draft, s, en]);
   useEffect(() => {
     if (!draft?.dirty) return;
     function warnExit(e: BeforeUnloadEvent) {
+      if (replacing.current) return;
       e.preventDefault();
       e.returnValue = true;
     }
@@ -437,7 +442,9 @@ function App() {
   const [tag, filter] = state(0);
   const [axis, axes] = state(false);
   const [license, lic] = state(false);
-  const [cols, columns] = state<Spec[]>([initial, change(initial, 1)]);
+  const [cols, columns] = state<Spec[]>(
+    boot?.comparison ?? [initial, change(initial, 1)],
+  );
   const [adjust, toggle] = state(-1);
   const [balanceSelection, setBalanceSelection] = state({
     open: false,
@@ -449,9 +456,29 @@ function App() {
     [containerWidth, resizeProof] = state(480),
     [lineLimit, limitProof] = state(2),
     [proofRetry, refreshProof] = state(0);
-  const [sync, link] = state(true);
-  const [pinned, pin] = state(false);
-  const [recipe, setRecipe] = state(defaults);
+  const [sync, link] = state(boot?.sync ?? true);
+  const [pinned, pin] = state(boot?.pinned ?? false);
+  const [recipe, setRecipe] = state(boot?.pair ?? defaults);
+  const snapshot = useRef(() =>
+    capture({ editor: s, comparison: cols, sync, pinned, pair: recipe }, lib),
+  );
+  useLayoutEffect(() => {
+    snapshot.current = () =>
+      capture({ editor: s, comparison: cols, sync, pinned, pair: recipe }, lib);
+  });
+  useEffect(() => {
+    mountCloud({
+      capture: () => snapshot.current(),
+      restore: (value: any) => {
+        replaceLocal(value);
+        replacing.current = true;
+      },
+      reset: () => {
+        replaceLocal();
+        replacing.current = true;
+      },
+    });
+  }, []);
   const [system, setSystem] = state(() => ({
     ...systemDefault,
     width: innerWidth < 620 ? 360 : innerWidth < 940 ? 680 : 820,

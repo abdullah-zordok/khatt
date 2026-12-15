@@ -2,6 +2,8 @@ import { useRef, useState } from "react";
 import { FolderOpen, Copy, Trash2, Undo2, X } from "lucide-react";
 import {
   readProjects,
+  readVersions,
+  restoreVersion,
   writeProjects,
   openProject,
   saved,
@@ -24,11 +26,13 @@ export default function PosterProjects({
 }) {
   const t = (ar: string, eng: string) => (en ? eng : ar);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [versions, history] = useState<Project[]>([]);
   const [items, list] = useState<Project[]>([]),
     [name, rename] = useState(""),
     [error, warn] = useState(""),
     [notice, announce] = useState(""),
     [removed, trash] = useState<{
+      versions: Project[];
       index: number;
       p: Project;
       detached?: Work;
@@ -120,15 +124,17 @@ export default function PosterProjects({
     warn("");
     try {
       list(readProjects(localStorage));
+      history(readVersions(localStorage));
     } catch {
       list([]);
       warn(failed);
     }
     dialog.current!.showModal();
   }
-  function commit(next: Project[], message: string) {
+  function commit(next: Project[], message: string, recovered: Project[] = []) {
     try {
-      list(writeProjects(localStorage, items, next));
+      list(writeProjects(localStorage, items, next, recovered));
+      history(readVersions(localStorage));
       warn("");
       announce(message);
       return true;
@@ -176,14 +182,22 @@ export default function PosterProjects({
       p.id === d.id
         ? { ...d, id: "", revision: "", name: "", dirty: true }
         : undefined;
-    trash({ index, p, detached, original: d });
+    trash({
+      index,
+      p,
+      detached,
+      original: d,
+      versions: versions.filter((v) => v.id === p.id),
+    });
     if (detached) set(detached);
   }
   function undo() {
     if (!removed) return;
     const next = [...items];
     next.splice(removed.index, 0, removed.p);
-    if (commit(next, t("استُعيد المشروع", "Project restored"))) {
+    if (
+      commit(next, t("استُعيد المشروع", "Project restored"), removed.versions)
+    ) {
       if (d === removed.detached) set(removed.original);
       trash(null);
     }
@@ -306,50 +320,75 @@ export default function PosterProjects({
           <p>{t("لا توجد مشاريع محفوظة بعد", "No saved projects yet")}</p>
         )}
         {items.map((p, index) => (
-          <div className="projectRow" key={p.id} data-active={p.id === d.id}>
-            <button
-              className="openProject"
-              aria-label={t("فتح", "Open") + " " + p.name}
-              onClick={() => open(p)}
-            >
-              <bdi>{p.name}</bdi>
-              <small>
-                {missing(p.system).length
-                  ? t("ينقصه خط", "Missing font")
-                  : p.title || "—"}{" "}
-                · <bdi dir="ltr">{p.scales.join("% / ")}%</bdi>
-              </small>
-            </button>
-            <button
-              className="exportProject"
-              aria-label={t("تصدير JSON", "Export JSON") + " " + p.name}
-              onClick={() => exportTransfer(p)}
-            >
-              <FileDown /> JSON
-            </button>
-            <button
-              className="copyProject"
-              aria-label={t("نسخ", "Duplicate") + " " + p.name}
-              onClick={() => {
-                const clone = saved(
-                  { ...openProject(p), id: "" },
-                  p.name.slice(0, 52) + t(" · نسخة", " · Copy"),
-                );
-                commit(
-                  [clone, ...items],
-                  t("نُسخ المشروع", "Project duplicated"),
-                );
-              }}
-            >
-              <Copy />
-            </button>
-            <button
-              className="deleteProject"
-              aria-label={t("حذف", "Delete") + " " + p.name}
-              onClick={() => remove(p, index)}
-            >
-              <Trash2 />
-            </button>
+          <div key={p.id}>
+            <div className="projectRow" data-active={p.id === d.id}>
+              <button
+                className="openProject"
+                aria-label={t("فتح", "Open") + " " + p.name}
+                onClick={() => open(p)}
+              >
+                <bdi>{p.name}</bdi>
+                <small>
+                  {missing(p.system).length
+                    ? t("ينقصه خط", "Missing font")
+                    : p.title || "—"}{" "}
+                  · <bdi dir="ltr">{p.scales.join("% / ")}%</bdi>
+                </small>
+              </button>
+              <button
+                className="exportProject"
+                aria-label={t("تصدير JSON", "Export JSON") + " " + p.name}
+                onClick={() => exportTransfer(p)}
+              >
+                <FileDown /> JSON
+              </button>
+              <button
+                className="copyProject"
+                aria-label={t("نسخ", "Duplicate") + " " + p.name}
+                onClick={() => {
+                  const clone = saved(
+                    { ...openProject(p), id: "" },
+                    p.name.slice(0, 52) + t(" · نسخة", " · Copy"),
+                  );
+                  commit(
+                    [clone, ...items],
+                    t("نُسخ المشروع", "Project duplicated"),
+                  );
+                }}
+              >
+                <Copy />
+              </button>
+              <button
+                className="deleteProject"
+                aria-label={t("حذف", "Delete") + " " + p.name}
+                onClick={() => remove(p, index)}
+              >
+                <Trash2 />
+              </button>
+            </div>
+            {versions.some((v) => v.id === p.id) && (
+              <details className="posterHistory">
+                <summary>
+                  {t("نسخ سابقة", "Previous versions")} · {p.name}
+                </summary>
+                {versions
+                  .filter((v) => v.id === p.id)
+                  .map((v, i) => (
+                    <button
+                      key={v.revision}
+                      onClick={() => {
+                        if (d.dirty && !confirm(discardMessage(en))) return;
+                        set(restoreVersion(p, v));
+                        dialog.current?.close();
+                      }}
+                    >
+                      {t("استعادة للتحرير", "Restore for editing")} {i + 1} ·{" "}
+                      <bdi>{v.title.slice(0, 35) || v.name}</bdi> ·{" "}
+                      {v.scales.join("/")}%
+                    </button>
+                  ))}
+              </details>
+            )}
           </div>
         ))}
       </dialog>

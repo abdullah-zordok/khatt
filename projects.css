@@ -284,3 +284,17 @@
     padding: 4px 9px;
   }
 }
+.posterHistory {
+  overflow-wrap: anywhere;
+  padding: 6px 12px;
+  background: #edf1f1;
+}
+.posterHistory summary {
+  cursor: pointer;
+  padding: 10px;
+}
+.posterHistory button {
+  width: 100%;
+  flex-wrap: wrap;
+  margin-block: 5px;
+}

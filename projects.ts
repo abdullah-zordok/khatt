@@ -92,10 +92,19 @@ export function readProjects(storage: Pick<Storage, "getItem">): Project[] {
     throw Error("invalid");
   return items;
 }
+export function readVersions(storage: Pick<Storage, "getItem">): Project[] {
+  const raw = JSON.parse(storage.getItem(key) ?? "{}");
+  return (raw.versions ?? []).map(clean);
+}
+export function restoreVersion(current: Project, prior: Project): Work {
+  if (current.id !== prior.id) throw Error("invalid");
+  return { ...openProject(prior), revision: current.revision, dirty: true };
+}
 export function writeProjects(
   storage: Pick<Storage, "getItem" | "setItem">,
   before: Project[],
   after: Project[],
+  recovered: Project[] = [],
 ) {
   const current = readProjects(storage);
   if (JSON.stringify(current) !== JSON.stringify(before))
@@ -103,7 +112,13 @@ export function writeProjects(
   const items = after.map(clean);
   if (new Set(items.map((p) => p.id)).size !== items.length)
     throw Error("invalid");
-  storage.setItem(key, JSON.stringify({ v: 1, items }));
+  const history = [...current, ...recovered, ...readVersions(storage)];
+  const versions = items.flatMap((p) =>
+    history
+      .filter((v) => v.id === p.id && v.revision !== p.revision)
+      .slice(0, 5),
+  );
+  storage.setItem(key, JSON.stringify({ v: 1, items, versions }));
   return items;
 }
 export function saved(d: Work, name: string): Project {
