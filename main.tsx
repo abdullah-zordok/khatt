@@ -439,6 +439,11 @@ function App() {
   const [license, lic] = state(false);
   const [cols, columns] = state<Spec[]>([initial, change(initial, 1)]);
   const [adjust, toggle] = state(-1);
+  const [balanceSelection, setBalanceSelection] = state({
+    open: false,
+    slot: 0,
+    choice: 0,
+  });
   const [wrapIndex, indexProof] = state<HTMLDivElement | null>(null);
   const [wrapping, wrapMode] = state(false),
     [containerWidth, resizeProof] = state(480),
@@ -641,6 +646,7 @@ function App() {
     </button>
   );
   const compare = () => {
+    setBalanceSelection({ open: false, slot: 0, choice: 0 });
     columns([s, change(s, s.font === 1 ? 0 : 1)]);
     pin(false);
     link(true);
@@ -1305,6 +1311,8 @@ function App() {
                 )}
                 {within(containerWidth, 64, 1920) && (
                   <BalanceLab
+                    selection={balanceSelection}
+                    select={setBalanceSelection}
                     samples={cols.map((c) => ({
                       ...s,
                       font: c.font,

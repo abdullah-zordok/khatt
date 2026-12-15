@@ -5,7 +5,10 @@ import { readLines, sameWidths } from "./balanceMetrics";
 import { loadFaces } from "./WrapProof";
 import "./balance.css";
 
+export type BalanceSelection = { open: boolean; slot: number; choice: number };
 type Props = {
+  selection: BalanceSelection;
+  select: (next: BalanceSelection) => void;
   samples: Spec[];
   width: number;
   retry: number;
@@ -13,10 +16,16 @@ type Props = {
   copy: (value: string) => void;
 };
 const methods: WrapMethod[] = ["wrap", "balance"];
-export default function BalanceLab({ samples, width, retry, en, copy }: Props) {
-  const [open, toggle] = useState(false),
-    [slot, pick] = useState(0),
-    [choice, choose] = useState(0);
+export default function BalanceLab({
+  samples,
+  width,
+  retry,
+  en,
+  copy,
+  selection,
+  select,
+}: Props) {
+  const { open, slot, choice } = selection;
   const i = Math.min(slot, samples.length - 1),
     s = samples[i];
   const supported =
@@ -105,7 +114,7 @@ export default function BalanceLab({ samples, width, retry, en, copy }: Props) {
       <button
         className="balanceToggle"
         aria-expanded={open}
-        onClick={() => toggle(!open)}
+        onClick={() => select({ ...selection, open: !open })}
       >
         <WrapText />
         {t("مقارنة التفاف العنوان", "Compare line wrapping")}
@@ -116,7 +125,7 @@ export default function BalanceLab({ samples, width, retry, en, copy }: Props) {
             <select
               aria-label={t("خط التجربة", "Test font")}
               value={i}
-              onChange={(e) => pick(+e.target.value)}
+              onChange={(e) => select({ ...selection, slot: +e.target.value })}
             >
               {samples.map((v, k) => (
                 <option key={k} value={k}>
@@ -134,7 +143,7 @@ export default function BalanceLab({ samples, width, retry, en, copy }: Props) {
                 key={j}
                 disabled={j === 1 && !supported}
                 aria-pressed={active === j}
-                onClick={() => choose(j)}
+                onClick={() => select({ ...selection, choice: j })}
               >
                 {active === j && <Check />}
                 {label}
