@@ -1,0 +1,36 @@
+{
+  "name": "khatt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4712 --strictPort",
+    "build": "tsc && vite build",
+    "test": "node --experimental-strip-types --test qa/domain.test.mjs",
+    "smoke": "node qa/smoke.mjs"
+  },
+  "dependencies": {
+    "fontkit": "^3.0.0",
+    "lucide-react": "^0.562.0",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@fontsource-variable/cairo": "^5",
+    "@fontsource-variable/changa": "^5.3.1",
+    "@fontsource-variable/marhey": "^5.3.1",
+    "@fontsource-variable/noto-kufi-arabic": "^5",
+    "@fontsource-variable/noto-naskh-arabic": "^5",
+    "@fontsource/amiri": "^5",
+    "@fontsource/aref-ruqaa": "^5.3.1",
+    "@fontsource/el-messiri": "^5.3.1",
+    "@fontsource/lalezar": "^5",
+    "@fontsource/reem-kufi": "^5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "playwright": "latest",
+    "pngjs": "^7",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9",
+    "vite": "^7"
+  }
+}

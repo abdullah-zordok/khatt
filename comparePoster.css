@@ -1,0 +1,351 @@
+.projectReview.comparing {
+  width: min(96vw, 1080px);
+  max-width: 96vw;
+  overflow: auto;
+}
+.projectReview.comparing > .transferHead,
+.projectReview.comparing > .transferBody,
+.projectReview.comparing > .transferFooter {
+  display: none;
+}
+.launchCompare {
+  margin-top: 14px;
+  width: 100%;
+}
+.transferFooter .keepDraft {
+  border: 1px solid #aaa;
+}
+.posterCompare {
+  padding: 16px 22px;
+}
+.pcHead,
+.pcTabs,
+.pcSwitch,
+.pcChecks,
+.pcChecks b {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pcHead h2 {
+  font-size: 23px;
+}
+.pcHead button {
+  padding: 6px 9px;
+}
+.pcBack {
+  color: var(--red);
+}
+.pcTabs {
+  margin: 12px 0;
+  justify-content: center;
+  gap: 0;
+}
+.pcTabs button {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 2px solid var(--rule);
+}
+.pcTabs button[aria-pressed="true"] {
+  border-color: var(--red);
+}
+.pcTabs bdi {
+  font-weight: 550;
+  font-size: 13px;
+}
+.pcGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 22px;
+  --proofH: clamp(340px, 55svh, 640px);
+}
+.pcProof {
+  min-width: 0;
+}
+.pcViewport {
+  position: relative;
+  container-type: size;
+  display: flex;
+  width: 100%;
+  height: var(--proofH);
+  overflow: auto;
+  background: #e6eaeb;
+  overscroll-behavior: contain;
+}
+.pcViewport > p {
+  position: absolute;
+  inset: 45% 0 auto;
+  text-align: center;
+}
+.pcFrame {
+  position: relative;
+  margin: auto;
+  overflow: hidden;
+  flex: none;
+}
+.pcFrame canvas {
+  inset: 0;
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.pcLine {
+  background: var(--red);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  box-shadow: 0 0 0 1px white;
+  pointer-events: none;
+}
+.pcLine svg {
+  width: 39px;
+  height: 39px;
+  background: #10191d;
+  color: white;
+  padding: 7px;
+  border-radius: 50%;
+  position: absolute;
+  top: 76%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+}
+.projectReview .pcDrag {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.pcFrame:focus-within {
+  outline: 3px solid #10191d;
+  outline-offset: -4px;
+}
+.projectReview .pcRange {
+  display: block;
+  padding: 0;
+  width: 100%;
+  margin: 0;
+}
+.pcSwitch {
+  gap: 0;
+  background: #10191d;
+}
+.pcSwitch button {
+  flex: 1;
+  min-width: 0;
+  padding: 5px;
+  background: transparent;
+  color: #fff;
+}
+.pcSwitch button[aria-pressed="true"],
+.pcSwitch button:hover {
+  background: var(--red);
+  color: white;
+}
+.pcChecks {
+  align-items: stretch;
+  gap: 0;
+  background: #f2f5f5;
+}
+.pcChecks > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  padding: 10px;
+  font-size: 14px;
+}
+.pcChecks > div + div {
+  border-inline-start: 1px solid #cdd5d6;
+}
+.pcChecks b {
+  font-size: 15px;
+}
+.pcChecks span {
+  color: #116556;
+}
+.pcChecks small {
+  overflow-wrap: anywhere;
+}
+.pcChecks [data-warning="true"],
+.pcRetry,
+.pcWarning {
+  color: var(--red);
+}
+.pcWarning {
+  font-size: 14px;
+}
+.pcInfo {
+  min-width: 0;
+  max-height: max(555px, calc(var(--proofH) + 44px));
+  overflow: auto;
+}
+.pcInfo h3 {
+  margin: 12px 0 5px;
+  font-size: 17px;
+}
+.pcDiff > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 5px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 14px;
+}
+.pcDiff strong {
+  grid-column: span 2;
+  color: #61696b;
+  font-size: 13px;
+  padding-inline: 8px;
+}
+.pcDiff bdi {
+  padding: 2px 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.pcDiff bdi:last-child {
+  font-weight: 800;
+  border-inline-start: 1px solid var(--rule);
+}
+.pcNote {
+  font-size: 14px;
+  color: #4a565b;
+  margin-top: 10px;
+}
+@media (max-width: 900px) {
+  .pcGrid {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    --proofH: clamp(340px, 48svh, 520px);
+  }
+  .posterCompare {
+    padding: 12px;
+  }
+  .pcChecks > div {
+    padding: 6px;
+  }
+  .pcChecks b {
+    font-size: 14px;
+  }
+}
+@media (max-width: 700px) {
+  .transferFooter > div {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .transferFooter button {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  .transferFooter .red svg {
+    display: none;
+  }
+  .pcGrid {
+    display: block;
+    --proofH: clamp(230px, 39svh, 380px);
+  }
+  .pcHead h2 {
+    font-size: 16px;
+  }
+  .pcHead button {
+    font-size: 13px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .pcTabs button {
+    flex-direction: column;
+    line-height: 1.35;
+    padding: 6px 2px;
+    gap: 2px;
+  }
+  .pcTabs {
+    margin: 6px 0 10px;
+  }
+  .pcTabs bdi {
+    font-size: 12px;
+  }
+  .pcInfo {
+    margin-top: 10px;
+    max-height: none;
+  }
+  .pcChecks > div {
+    padding: 7px;
+    font-size: 13px;
+  }
+  .pcSwitch button {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .pcHead {
+    background: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .posterCompare {
+    padding: 4px 10px 10px;
+  }
+}
+
+.pcTabs button:focus-visible {
+  outline: 2px solid #10191d;
+  outline-offset: -3px;
+}
+.pcFrame .pcLine svg {
+  width: 34px;
+  height: 34px;
+  padding: 5px;
+}
+.pcChecks {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.pcInfo {
+  scrollbar-width: thin;
+}
+.pcGrid {
+  align-items: start;
+}
+.pcDiff bdi {
+  border-inline-start: 1px solid transparent;
+}
+.pcHead .pcZoom {
+  gap: 4px;
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  .pcGrid {
+    --proofH: clamp(340px, 53svh, 560px);
+  }
+  .pcDiff > div {
+    padding: 4px 0;
+  }
+}
+@media (max-width: 700px) {
+  .pcTabs button {
+    padding-block: 8px;
+  }
+  .pcChecks {
+    position: static;
+  }
+  .transferFooter > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+  }
+  .transferFooter button {
+    padding: 4px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .pcHead {
+    z-index: 3;
+  }
+}

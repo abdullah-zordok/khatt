@@ -1,0 +1,222 @@
+.seriesTrigger {
+  background: #edf1f1;
+  color: #142326;
+  margin-block: -8px 14px;
+  min-height: 44px;
+}
+.seriesTrigger svg,
+.series svg {
+  width: 19px;
+  height: 19px;
+}
+.series .packHead {
+  gap: 5px;
+  padding-block: 8px;
+}
+.seriesLang {
+  margin-inline-start: auto;
+  color: #ae271a;
+}
+.seriesSizes,
+.seriesTitle,
+.series label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.seriesSizes {
+  justify-content: center;
+  gap: 22px;
+  flex: none;
+  border-bottom: 1px solid var(--rule);
+}
+.series label {
+  min-height: 46px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.series input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #c22716;
+}
+.series .seriesEntry label {
+  display: grid;
+  margin-top: 15px;
+  font-size: 18px;
+}
+.series textarea,
+.seriesTitle > input {
+  width: 100%;
+  border: 1px solid #9eafb1;
+  padding: 10px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.seriesEntry p {
+  margin-top: 10px;
+}
+.seriesList {
+  background: #edf0f0;
+  padding-top: 0;
+}
+.seriesRow {
+  background: white;
+  padding: 12px;
+  margin-top: 14px;
+}
+.seriesRow[data-included="false"] .seriesGrid {
+  opacity: 0.52;
+}
+.seriesTitle {
+  margin-bottom: 12px;
+}
+.seriesTitle label {
+  padding-inline: 7px;
+  color: #455556;
+}
+.seriesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  gap: 10px;
+}
+.seriesGrid section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f3f6f6;
+  padding: 9px;
+}
+.seriesGrid img {
+  display: block;
+  width: 45%;
+  object-fit: contain;
+  height: 154px;
+}
+.seriesGrid section > div {
+  display: grid;
+  min-width: 0;
+  font-size: 15px;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.series small {
+  font-size: 13px;
+  color: #4f5e61;
+}
+.series .packProblem {
+  color: #ae271a;
+}
+.seriesFit {
+  border: 1px solid #ac2617;
+  color: #ac2617;
+  padding-inline: 6px;
+}
+.fitOk {
+  color: #006256;
+}
+.series .packBottom {
+  font-size: 15px;
+}
+@media (max-width: 740px) {
+  .seriesTrigger {
+    width: 100%;
+    margin-block: 3px 8px;
+  }
+  .series .packHead button {
+    padding-inline: 8px;
+  }
+  .seriesSizes {
+    gap: 14px;
+    font-size: 14px;
+  }
+  .series .packBottom {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .series .packBottom button {
+    padding-inline: 7px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .seriesGrid img {
+    height: 132px;
+  }
+  .seriesGrid section {
+    padding: 6px;
+  }
+  .seriesRow {
+    padding: 9px;
+    margin-top: 10px;
+  }
+  .seriesTitle > input {
+    font-size: 16px;
+  }
+  .series .seriesEntry label {
+    font-size: 16px;
+  }
+}
+.seriesLocate {
+  color: #ac2415;
+  text-decoration: underline;
+  background: transparent;
+}
+.seriesGrid section:focus {
+  outline: 2px solid #c52d1b;
+  outline-offset: -2px;
+}
+.series .packBottom progress {
+  max-width: 100px;
+}
+.series .packBottom span {
+  min-width: 0;
+}
+@media (max-width: 400px) {
+  .series .packBottom button {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .seriesDownload svg {
+    display: none;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 900px) {
+  .seriesGrid {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  }
+  .seriesGrid section {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .seriesGrid img {
+    width: 100%;
+    height: 165px;
+  }
+}
+.series .seriesSizes {
+  min-height: 50px;
+  padding: 0;
+}
+.series .seriesSizes label {
+  margin: 0;
+}
+.seriesTitle label {
+  margin: 0;
+}
+.series .seriesTitle {
+  margin-bottom: 8px;
+}
+.seriesGrid section[data-bad="true"] {
+  box-shadow: inset 0 -3px #cb392b;
+}
+.series .seriesList {
+  overscroll-behavior: contain;
+}
+.series .seriesGrid:empty {
+  min-height: 45px;
+}
+
+#seriesHeading:focus {
+  outline: none;
+}

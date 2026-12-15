@@ -1,0 +1,168 @@
+.titleFit {
+  margin-bottom: 12px;
+}
+.fitBar,
+.fitName,
+.fitData,
+.fitFoot,
+.fitName label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.fitBar {
+  background: #f3f5f5;
+  padding: 6px 10px;
+}
+.fitBar strong {
+  font-size: 18px;
+}
+.fitBar span {
+  color: #465456;
+  font-size: 14px;
+}
+.fitCancel,
+.fitUndo,
+.fitApply {
+  margin-inline-start: auto;
+}
+.fitUndo,
+.fitCancel,
+.fitExtra {
+  color: #ae2616;
+}
+.fitRows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 12px;
+  margin-block: 10px;
+}
+.fitCard {
+  min-width: 0;
+  background: #eef3f3;
+  padding: 10px 12px;
+  box-shadow: inset 0 3px #9eaead;
+}
+.fitName,
+.fitData {
+  justify-content: space-between;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.fitName {
+  min-height: 40px;
+  margin-bottom: 5px;
+}
+.fitName label {
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 700;
+}
+.fitName input {
+  width: 20px;
+  height: 20px;
+  accent-color: #bd2916;
+}
+.fitCard[data-limit="true"] {
+  box-shadow: inset 0 3px #c32618;
+}
+.fitName small {
+  color: #ad2414;
+  font-size: 14px;
+  font-weight: 700;
+}
+.fitPan {
+  max-height: 32svh;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  background: #dce2e2;
+}
+.fitText {
+  margin-inline: auto;
+}
+.fitData {
+  padding-top: 10px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.fitCard[data-test="true"],
+.titleFit p {
+  color: #aa2418;
+}
+.titleFit p {
+  padding-block: 10px;
+}
+.fitFoot {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #bdc9ca;
+}
+@media (max-width: 620px) {
+  .fitRows {
+    gap: 7px;
+  }
+  .fitBar {
+    gap: 5px;
+    padding: 5px;
+  }
+  .fitBar button,
+  .fitFoot button {
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+  .fitBar strong {
+    font-size: 15px;
+  }
+  .fitBar span,
+  .fitData {
+    font-size: 13px;
+  }
+  .fitCard {
+    padding: 7px;
+  }
+  .fitName {
+    min-height: 32px;
+  }
+  .fitFoot {
+    gap: 6px;
+  }
+  .fitPan {
+    max-height: 24svh;
+  }
+}
+
+.fitBar strong {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.fitBar strong bdi {
+  padding: 3px 9px;
+  background: #10191d;
+  color: white;
+}
+.fitContext {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: #39484a;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.fitOriginal {
+  margin-top: 14px;
+  font-weight: 800;
+}
+@media (max-width: 620px) {
+  .fitContext {
+    font-size: 13px;
+  }
+  .fitBar strong {
+    gap: 7px;
+  }
+  .fitBar progress {
+    width: 88px;
+  }
+}

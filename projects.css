@@ -1,0 +1,286 @@
+.projectTop,
+.projectActions,
+.previewSizes,
+.previewSizes button,
+.projectRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.projectTop {
+  min-width: 0;
+}
+.projectTop > bdi,
+.projectRow bdi,
+.projectRow small,
+.restoreProject bdi {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.projectTop > bdi {
+  color: #555;
+  font-size: 14px;
+  max-width: 22vw;
+}
+.projectTrigger {
+  color: #fff;
+  background: #10191d;
+}
+.projectTrigger:hover,
+.projectTrigger:focus-visible {
+  background: #af1c17;
+  color: white;
+}
+.studio .posterMat {
+  --height: clamp(350px, 48vh, 720px);
+  padding: 17px;
+  min-height: calc(var(--height) + 34px);
+}
+.activeSize {
+  font-weight: 800;
+  color: #af1c17;
+}
+.previewSizes {
+  margin-top: 12px;
+  align-items: stretch;
+}
+.previewSizes button {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  border: 1px solid #c7cdce;
+  padding: 8px;
+  text-align: start;
+}
+.previewSizes button[aria-pressed="true"] {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.miniArt {
+  background: #e8eded;
+  height: 66px;
+  width: 86px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.miniArt canvas {
+  position: static;
+  height: 54px;
+  width: auto;
+  max-width: 76px;
+  object-fit: contain;
+  box-shadow: 0 1px 3px #0001;
+}
+.previewSizes bdi {
+  font-size: 14px;
+  display: inline-block;
+}
+.previewSizes small {
+  display: block;
+  font-size: 14px;
+  color: #206052;
+}
+.previewSizes .attention small,
+.projectsDialog [role="alert"],
+.restoreProject,
+.recoverPoster {
+  color: var(--red);
+}
+.postScale span {
+  background: #f4f5f5;
+  padding-inline: 8px;
+  min-height: 40px;
+}
+.projectsDialog {
+  width: min(94vw, 560px);
+  padding: 24px;
+  max-height: 90svh;
+}
+.projectsDialog p {
+  color: #454545;
+  font-size: 15px;
+  margin: 8px 0;
+}
+.projectsDialog [role="status"] {
+  font-weight: bold;
+  color: #166552;
+}
+.projectsDialog form {
+  background: #f4f6f6;
+  padding: 15px;
+  margin: 18px 0;
+}
+.projectsDialog input {
+  margin: 4px 0 12px;
+}
+.projectRow {
+  border-top: 1px solid #d4d9d9;
+  padding: 8px 0;
+  gap: 4px;
+}
+.projectRow button {
+  padding-inline: 10px;
+  min-width: 44px;
+}
+.projectRow .openProject {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 0;
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+}
+.projectRow small {
+  color: #555;
+  font-weight: 500;
+  font-size: 14px;
+}
+.restoreProject {
+  max-width: 100%;
+  background: #fff2f1;
+  margin-bottom: 8px;
+}
+.restoreProject bdi {
+  max-width: 40%;
+}
+@media (max-width: 1150px) {
+  .previewSizes {
+    gap: 6px;
+  }
+  .previewSizes button {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    gap: 4px;
+    padding: 6px;
+    font-size: 14px;
+  }
+  .miniArt {
+    width: 100%;
+    height: 56px;
+  }
+  .miniArt canvas {
+    height: 46px;
+  }
+  .previewSizes small,
+  .previewSizes bdi {
+    font-size: 13px;
+  }
+  .studio .posterMat {
+    --height: 40vh;
+    min-height: 0;
+  }
+}
+@media (max-width: 940px) {
+  .studioHead h1 {
+    font-size: 23px;
+  }
+  .projectTop {
+    gap: 6px;
+  }
+  .projectTop button {
+    padding-inline: 8px;
+  }
+  .projectTop > bdi {
+    max-width: 18vw;
+  }
+}
+@media (max-width: 740px) {
+  .studioHead {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 6px;
+  }
+  .studioHead h1 {
+    font-size: 18px;
+  }
+  .projectTop {
+    display: contents;
+  }
+  .projectTop > bdi {
+    grid-row: 2;
+    max-width: 48vw;
+    font-size: 13px;
+  }
+  .projectTop button {
+    font-size: 13px;
+  }
+  .projectTrigger {
+    grid-row: 1;
+    grid-column: 2;
+    gap: 5px;
+  }
+  .returnEditor {
+    justify-self: end;
+  }
+  .studio .posterMat {
+    --height: 34svh;
+    padding: 10px;
+  }
+  .previewSizes {
+    margin-top: 8px;
+  }
+  .previewSizes bdi {
+    font-size: 12px;
+  }
+  .posterTools,
+  .posterFoot {
+    font-size: 13px;
+  }
+  .projectsDialog {
+    padding: 15px;
+  }
+  .projectsDialog form {
+    padding: 10px;
+  }
+  .projectActions button {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}
+
+.relink {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.relink bdi {
+  font-family: monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.relink .dark {
+  color: white;
+  min-height: 44px;
+}
+.projectRow[data-active="true"] {
+  border-inline-start: 3px solid var(--red);
+}
+.projectRow[data-active="true"] .openProject {
+  color: var(--red);
+}
+.projectRow small bdi {
+  display: inline-block;
+  vertical-align: middle;
+}
+@media (max-width: 740px) {
+  .posterSheet:has(.relink) {
+    min-height: 142px;
+  }
+  .relink {
+    max-width: 90%;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .relink button {
+    font-size: 13px;
+    padding: 4px 9px;
+  }
+}

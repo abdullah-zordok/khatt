@@ -1,0 +1,481 @@
+.labTop,
+.labModes,
+.labWidth,
+.labFoot,
+.checkLine,
+.swatches,
+.issueLine,
+.labSizes > div,
+.outputScale > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.labTop,
+.labFoot,
+.swatches,
+.labSizes > div,
+.issueLine,
+.outputScale > div {
+  justify-content: space-between;
+}
+.labTop {
+  padding-bottom: 20px;
+  border-bottom: 2px solid;
+}
+.labLayout {
+  display: grid;
+  grid-template-columns: minmax(260px, 25%) minmax(0, 1fr);
+  gap: 3%;
+}
+.labSettings {
+  grid-area: 1/1;
+  padding-inline-end: 9%;
+  border-inline-end: 1px solid var(--rule);
+  padding-block: 14px;
+}
+.labPreview {
+  grid-area: 1/2;
+  min-width: 0;
+}
+.labModes {
+  border-bottom: 1px solid var(--rule);
+  padding-block: 12px;
+}
+.labModes small,
+.labFoot small {
+  margin-inline-start: auto;
+}
+.labModes button[aria-pressed="true"] {
+  background: #111;
+  color: white;
+}
+.labWidth {
+  gap: 4px;
+  padding-block: 6px;
+}
+.labWidth input {
+  height: 42px;
+  flex: 1;
+  margin-inline: 12px;
+}
+.labWidth bdi {
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--red);
+}
+.labDesk {
+  background-color: #f3f3f3;
+  background-image: radial-gradient(#cecece 0.8px, transparent 1px);
+  background-size: 12px 12px;
+  padding: 24px;
+}
+.labFrame {
+  width: 100%;
+  overflow: hidden;
+}
+.proofPaper {
+  transform-origin: top left;
+  position: relative;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+}
+.labFrame,
+.labFrame > div {
+  direction: ltr;
+}
+.issueLine {
+  border-block: 2px solid;
+  padding-block: 6px;
+}
+.issueLine > div {
+  white-space: nowrap;
+  max-width: 49%;
+}
+.lead {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  gap: 3%;
+  padding-block: 4%;
+}
+.lead h2,
+.lead h3 {
+  margin: 0;
+}
+.lead h3 {
+  margin-block-start: 10px;
+}
+.printArt {
+  width: 100%;
+  display: block;
+}
+.story {
+  display: grid;
+  grid-template-columns: 2.5fr 1fr;
+  gap: 6%;
+  align-items: start;
+  border-top: 1px solid;
+  padding-top: 3%;
+}
+.story > :last-child {
+  border-inline-start: 1px solid;
+  padding-inline-start: 12px;
+}
+.template2 .story {
+  grid-template-columns: 1fr 1fr;
+}
+.template2 .story > :last-child {
+  text-align: left;
+  border: 0;
+  padding: 0;
+}
+.proofPaper.slim .lead,
+.proofPaper.slim .story {
+  display: block;
+}
+.slim .printArt {
+  width: 55%;
+  margin: 5px auto;
+}
+.slim .story > :last-child {
+  margin-block-start: 10px;
+  border: 0;
+  padding: 0;
+}
+.stress > div {
+  border-bottom: 1px solid;
+  padding-block: 10px;
+}
+.stress small {
+  color: inherit;
+}
+.labFoot {
+  padding-block: 10px;
+}
+.checkLine {
+  gap: 8px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.checkLine.problem {
+  color: var(--red);
+}
+.labSettings select {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #999;
+  padding-inline: 3px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.labSettings .systemRecipe {
+  background: #f6f6f6;
+  padding-inline: 10px;
+  border: none;
+  margin-bottom: 14px;
+}
+.systemPart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  gap: 14px;
+  margin-block: 10px 16px;
+}
+.systemPart label {
+  font-size: 13px;
+  color: #505050;
+  min-width: 0;
+}
+.systemPart select {
+  color: #111;
+  opacity: 1;
+}
+.systemPart select:disabled {
+  appearance: none;
+}
+.swatches label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.swatches input {
+  width: 40px;
+  height: 44px;
+}
+.labSizes,
+.outputScale {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 18px;
+  border-block: 1px solid var(--rule);
+  padding-block: 14px;
+  margin-block: 12px;
+}
+.labSizes > div {
+  gap: 5px;
+  font-size: 14px;
+}
+.labSizes bdi {
+  font-weight: 800;
+  color: var(--red);
+}
+.labSettings .row {
+  gap: 6px;
+  justify-content: space-between;
+}
+.labSettings .row button {
+  padding-inline: 10px;
+}
+.labSettings .fileLabel {
+  gap: 7px;
+}
+.labSettings [role="status"] {
+  color: var(--red);
+}
+.systemResult {
+  width: min(92vw, 720px);
+}
+.systemResult pre {
+  max-height: 34vh;
+}
+.toSystem {
+  color: var(--red);
+  padding: 0;
+}
+.fontStrip {
+  display: grid;
+  grid-template-columns: 28% minmax(0, 1fr) 22%;
+  align-items: center;
+  gap: 3%;
+  border-top: 1px solid #111;
+}
+.glyphPrint {
+  font-size: clamp(40px, 5.8vw, 88px);
+  color: var(--red);
+  line-height: 2;
+  text-align: center;
+}
+.digits {
+  font-size: clamp(17px, 2.2vw, 34px);
+  text-align: center;
+  line-height: 2;
+  border-inline-end: 1px solid var(--rule);
+}
+.fontStrip .example {
+  font-size: clamp(28px, 2.8vw, 44px);
+  padding-block: 10px;
+}
+.trait {
+  color: #555;
+  font-size: 14px;
+}
+@media (max-width: 1150px) {
+  .bar {
+    gap: 12px;
+  }
+  .logo {
+    margin: 0;
+  }
+  nav {
+    gap: 15px;
+  }
+  .labSizes {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}
+@media (max-width: 940px) {
+  .labLayout {
+    grid-template-columns: 100%;
+    gap: 0;
+  }
+  .labPreview,
+  .labSettings {
+    grid-area: auto;
+  }
+  .labSettings {
+    padding: 0;
+    border: 0;
+    border-top: 1px solid;
+  }
+  .labSizes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .labSettings .row {
+    justify-content: start;
+    gap: 20px;
+  }
+  .labDesk {
+    padding: 12px;
+  }
+  .fontStrip {
+    grid-template-columns: 30% 1fr;
+  }
+  .digits {
+    grid-column: 1;
+    grid-row: 2;
+    border: 0;
+  }
+  .glyphPrint {
+    grid-row: 1;
+  }
+  .fontStrip > div:nth-child(2) {
+    grid-row: 1/3;
+    grid-column: 2;
+  }
+}
+@media (max-width: 620px) {
+  nav {
+    gap: 4px;
+    font-size: clamp(11px, 3vw, 13px);
+  }
+  .labTop {
+    gap: 4px;
+    padding-block: 0 10px;
+    flex-wrap: wrap;
+  }
+  .labTop h1 {
+    font-size: 21px;
+  }
+  .labTop button {
+    font-size: 13px;
+    padding-inline: 7px;
+    gap: 6px;
+  }
+  .labTop .row {
+    gap: 4px;
+  }
+  .labTop .row svg {
+    width: 16px;
+  }
+  .labModes {
+    gap: 5px;
+    padding-block: 6px;
+  }
+  .labModes button {
+    padding-inline: 9px;
+  }
+  .labWidth input {
+    margin-inline: 3px;
+  }
+  .labWidth .icon {
+    width: 39px;
+  }
+  .labDesk {
+    padding: 8px;
+  }
+  .labFoot,
+  .checkLine {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .labFoot small {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .outputScale {
+    grid-template-columns: 1fr;
+  }
+  .glyphPrint {
+    font-size: 36px;
+  }
+  .digits {
+    font-size: 15px;
+  }
+  .fontStrip .row {
+    gap: 0;
+  }
+  .fontStrip h2 {
+    font-size: 16px;
+  }
+  .fontStrip .example {
+    font-size: 23px;
+  }
+  .fontStrip .outline {
+    padding-inline: 6px;
+  }
+  .fontStrip .spread {
+    gap: 0;
+  }
+  .fontStrip .trait {
+    font-size: 12px;
+  }
+}
+@media (max-width: 410px) {
+  .labTop {
+    display: block;
+  }
+  .labTop .row {
+    justify-content: space-between;
+  }
+  .labTop button {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .labFoot small {
+    display: none;
+  }
+  nav {
+    gap: 3px;
+    font-size: 11px;
+  }
+}
+.printArt {
+  height: auto;
+  max-height: 280px;
+}
+.proofPaper .lead {
+  padding-block: 2%;
+}
+.labModes {
+  padding-block: 6px;
+}
+.labDesk {
+  padding-block: 16px;
+}
+.lab .files {
+  margin-bottom: 12px;
+}
+.files a,
+.files bdi {
+  display: inline-block;
+  direction: ltr;
+  margin: 4px 8px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.lab .systemResult pre {
+  max-height: 29vh;
+}
+@media (max-width: 620px) {
+  .labDesk {
+    padding: 8px;
+  }
+  .slim .printArt {
+    width: 54%;
+    max-height: 140px;
+  }
+  .lab .systemResult pre {
+    max-height: 23vh;
+  }
+}
+.labPreview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.labFoot:has(.problem) {
+  grid-row: 3;
+  background: #fff3f2;
+  padding-inline: 10px;
+  border-inline-start: 3px solid var(--red);
+}
+.issueLine > [data-level] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.labFoot:has(.problem) .checkLine {
+  font-weight: 700;
+}

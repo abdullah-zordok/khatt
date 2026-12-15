@@ -1,0 +1,411 @@
+.packActions,
+.packHead,
+.packBottom,
+.packCount,
+.packLabel,
+.packCards li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.packActions {
+  flex: none;
+}
+.packActions > button {
+  padding-inline: 15px;
+}
+.packDialog {
+  width: min(960px, 95vw);
+  padding: 0;
+  border: none;
+  color: #10191d;
+  overflow: hidden;
+}
+.packDialog[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: 93svh;
+}
+.packDialog::backdrop {
+  background: #10191d99;
+}
+.packHead,
+.packBottom,
+.packCount {
+  justify-content: space-between;
+}
+.packHead,
+.packBottom {
+  padding: 16px 24px;
+  flex: none;
+}
+.packHead {
+  border-bottom: 1px solid var(--rule);
+}
+.packHead h2 {
+  font-size: 25px;
+}
+.packHead > div {
+  min-width: 0;
+}
+.packHead bdi {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  color: #46555a;
+}
+.packBody {
+  padding: 4px 24px 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.packCount {
+  margin-block: 3px;
+}
+.packCount bdi {
+  margin-inline: 5px;
+}
+.packCount button,
+.packAdjust,
+.packProblem,
+.packCards li[data-warn="true"] {
+  color: var(--red);
+}
+.packCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.packCards article {
+  border: 1px solid #b4bdbf;
+  min-width: 0;
+  padding: 10px;
+}
+.packCards article[data-selected="true"] {
+  border-color: #10191d;
+  box-shadow: inset 0 0 0 1px #10191d;
+}
+.packCards article[data-selected="true"][data-blocked="true"] {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.packCards label {
+  cursor: pointer;
+  display: block;
+}
+.packThumb {
+  display: grid;
+  place-items: center;
+  background: #ebeeef;
+  height: clamp(130px, 23vh, 245px);
+  padding: 12px;
+}
+.packThumb canvas {
+  position: static;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+  min-width: 0;
+  filter: drop-shadow(0 2px 3px #0002);
+}
+.packLabel {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.45;
+  margin: 12px 3px 0;
+}
+.packLabel bdi {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+}
+.packLabel input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin: 0;
+  min-height: 0;
+  cursor: pointer;
+}
+.packCards ul {
+  list-style: none;
+  margin: 10px 3px;
+  padding: 0;
+}
+.packCards li {
+  font-size: 14px;
+  gap: 7px;
+}
+.packCards li svg {
+  width: 16px;
+  height: 16px;
+  color: #147260;
+  stroke-width: 2.5;
+}
+.packCards li[data-warn="true"] svg {
+  color: inherit;
+}
+.packAdjust {
+  border-top: 1px solid var(--rule);
+  width: 100%;
+  padding: 4px;
+}
+.packBottom {
+  background: #f3f5f5;
+  font-weight: 700;
+}
+.packBottom button {
+  flex: none;
+}
+.packBottom progress {
+  width: 100%;
+  display: block;
+  height: 10px;
+}
+.packCodes {
+  font: 14px monospace;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) {
+  .studio .posterFoot {
+    flex-wrap: wrap;
+  }
+  .packActions {
+    width: 100%;
+  }
+  .packActions > button {
+    flex: 1;
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+  .packCards {
+    gap: 10px;
+  }
+  .packHead,
+  .packBottom {
+    padding: 12px 16px;
+  }
+  .packBody {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 660px) {
+  .packDialog {
+    width: 96vw;
+    max-width: 96vw;
+  }
+  .packHead,
+  .packBottom {
+    padding: 8px 12px;
+  }
+  .packHead h2 {
+    font-size: 20px;
+  }
+  .packBody {
+    padding: 0 10px 10px;
+  }
+  .packCards {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .packCards article {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    grid-template-rows: auto auto auto;
+    padding: 7px;
+    column-gap: 10px;
+  }
+  .packCards label {
+    display: contents;
+  }
+  .packThumb {
+    grid-row: 1/4;
+    height: auto;
+    min-height: 125px;
+    padding: 5px;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .packThumb canvas {
+    max-height: 140px;
+  }
+  .packLabel {
+    font-size: 15px;
+    margin: 0;
+    gap: 6px;
+    min-height: 42px;
+  }
+  .packLabel bdi {
+    font-size: 12px;
+  }
+  .packCards ul {
+    margin: 1px 0 4px;
+  }
+  .packCards li {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .packAdjust {
+    font-size: 13px;
+    justify-content: start;
+  }
+  .packCount {
+    margin: 0;
+  }
+  .packBottom {
+    font-size: 13px;
+  }
+  .packBottom button {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+  .packHead bdi {
+    font-size: 12px;
+  }
+}
+
+.returnPack {
+  border: 1px solid var(--red);
+  color: var(--red);
+  width: 100%;
+}
+.packCards article[data-selected="false"] .packThumb canvas {
+  opacity: 0.48;
+}
+.packCards article[data-selected="false"] {
+  border-style: dashed;
+}
+.packCards article[data-selected="true"]:not([data-blocked="true"]) {
+  border-color: #aab6ba;
+  box-shadow: none;
+}
+.packCards article[data-selected="true"] .packLabel {
+  color: #10191d;
+}
+.packThumb {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.packCards input:focus-visible {
+  outline: 2px solid #10191d;
+  outline-offset: 2px;
+}
+
+.repairActions,
+.repairExclude {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.packDialog .repairActions button,
+.repairLang,
+.repairCancel {
+  min-height: 44px;
+  padding-inline: 14px;
+  font-weight: 700;
+}
+.repairUndo,
+.repairLang,
+.repairCancel {
+  color: #ac2415;
+  text-decoration: underline;
+}
+.repairBody p {
+  margin-block: 9px;
+  overflow-wrap: anywhere;
+}
+.repairGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  gap: 12px;
+}
+.repairGrid article {
+  background: #edf0f0;
+  padding: 12px;
+}
+.repairGrid h3,
+.repairGrid article > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.repairGrid h3 {
+  margin-bottom: 9px;
+  font-size: 17px;
+}
+.repairGrid h3 bdi {
+  font: 13px monospace;
+}
+.repairGrid figure {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.repairGrid canvas {
+  position: static;
+  display: block;
+  object-fit: contain;
+  width: 100%;
+  height: min(28svh, 244px);
+}
+.repairGrid figcaption {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ac2415;
+  margin-top: 8px;
+}
+.repairGrid [data-ok="true"] {
+  color: #006052;
+}
+.repairExclude {
+  min-height: 48px;
+  cursor: pointer;
+  font-weight: 700;
+  flex-wrap: nowrap;
+}
+.repairExclude input {
+  accent-color: #bb2514;
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+@media (max-width: 660px) {
+  .repairGrid canvas {
+    height: min(19svh, 160px);
+  }
+  .repairGrid article {
+    padding: 8px;
+  }
+  .repairBody p,
+  .repairActions button {
+    font-size: 14px;
+  }
+  .packDialog .repairActions button {
+    padding-inline: 8px;
+  }
+}
+
+.repairExclude {
+  background: #fff;
+  border-top: 1px solid var(--rule);
+  flex: none;
+  font-size: 14px;
+}
+.repairExclude:has(input:checked) {
+  background: #edf5f3;
+}
+.repairBody {
+  min-height: 0;
+}
+#repairHeading:focus {
+  outline: none;
+}

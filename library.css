@@ -1,0 +1,440 @@
+.shelfHead,
+.shelfActions,
+.compareTools4,
+.compareTools4 label,
+.pairSelect > div,
+.proofInfo,
+.metricFooter,
+.metricsHead,
+.shelfMeta,
+.fontNames,
+.choice > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.shelfHead,
+.compareTools4,
+.proofInfo,
+.metricFooter,
+.metricsHead {
+  justify-content: space-between;
+}
+.shelfHead {
+  border-bottom: 2px solid;
+  padding-bottom: 16px;
+}
+.shelfLink {
+  padding: 5px 10px;
+  border-bottom: 1px solid #111;
+}
+.shelfLink bdi {
+  color: var(--red);
+}
+.shelfActions {
+  flex-wrap: wrap;
+  padding-block: 18px;
+}
+.shelfText,
+.shelfMeta,
+.shelfRow > div,
+.metricRow > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shelfRow {
+  display: grid;
+  grid-template-columns: 1fr 28% 15% 26%;
+  gap: 2%;
+  align-items: center;
+  border-color: #bbb;
+}
+.shelfRow h2 {
+  font-size: 25px;
+  margin-bottom: 7px;
+}
+.shelfRow .row {
+  gap: 0;
+  justify-content: flex-end;
+}
+.shelfRow .row button {
+  padding-inline: 9px;
+}
+.shelfPrint,
+.unavailable {
+  text-align: center;
+  font-size: clamp(22px, 2.7vw, 40px);
+  line-height: 2.3;
+  padding-block: 8px;
+}
+.unavailable {
+  font-size: 16px;
+  background: #f5f5f5;
+}
+.fontNames {
+  flex-wrap: wrap;
+  font-size: 14px;
+  gap: 4px 14px;
+}
+.fontNames bdi,
+.activeSystem,
+.systemShelf [role="status"] {
+  color: var(--red);
+}
+.activeSystem {
+  padding-block: 5px;
+  overflow-wrap: anywhere;
+}
+.shelfMeta {
+  flex-direction: column;
+  font-size: 15px;
+}
+.compareTools4 {
+  padding-block: 12px;
+}
+.compareTools4 .row,
+.pairSelect > div {
+  gap: 0;
+}
+.compareTools4 .row button[aria-pressed="true"] {
+  color: white;
+  background: #111;
+}
+.compareTools4 label {
+  flex: 1;
+  max-width: 45%;
+  font-size: 14px;
+}
+.compareTools4 input {
+  flex: 1;
+  height: 44px;
+}
+.compareTools4 bdi {
+  color: var(--red);
+  font-size: 16px;
+  font-weight: 800;
+}
+.pairSelect,
+.dualPaper {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.pairSelect > div {
+  border-bottom: 1px solid #999;
+}
+.pairSelect button {
+  font-size: 18px;
+  width: 60px;
+}
+.pairSelect select {
+  flex: 1;
+  border: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+.dualPaper > section {
+  min-width: 0;
+  background: #f5f5f5;
+  padding: 0 18px;
+  display: flex;
+  flex-direction: column;
+  border-top: 3px solid transparent;
+}
+.dualPaper > section.chosen {
+  border-color: var(--red);
+}
+.dualPaper .labFrame {
+  margin-bottom: auto;
+}
+.proofInfo {
+  padding-block: 10px;
+  font-size: 14px;
+}
+.proofInfo strong,
+.choice > span,
+.metricFooter span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.proofInfo > span {
+  flex: none;
+}
+.proofInfo.choice > span {
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+}
+.proofInfo button {
+  background: none;
+  padding-inline: 6px;
+}
+.metricsHead {
+  margin-top: 20px;
+  border-bottom: 2px solid;
+  padding-bottom: 8px;
+}
+.metricRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  align-items: center;
+  border-bottom: 1px solid #ccc;
+  padding-block: 10px;
+  gap: 6px;
+  font-size: 16px;
+}
+.metricRow > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.metricRow bdi {
+  font-weight: 750;
+}
+.metricRow.legend {
+  font-size: 14px;
+  color: #555;
+}
+.diff,
+.diff small,
+.low {
+  color: var(--red);
+}
+.metricFooter {
+  margin-block: 16px;
+}
+.metricFooter button {
+  flex: none;
+}
+@media (max-width: 1100px) {
+  .shelfRow {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .shelfRow .row {
+    grid-column: 1/-1;
+    justify-content: start;
+  }
+  .dualPaper > section {
+    padding-inline: 10px;
+  }
+  .compareTools4 .row button {
+    padding-inline: 8px;
+  }
+  .compareTools4 label {
+    gap: 6px;
+  }
+  .compareTools4 .red {
+    padding-inline: 10px;
+  }
+  .metricRow > div {
+    flex-direction: column;
+    gap: 0;
+    align-items: start;
+  }
+}
+@media (max-width: 850px) {
+  .labTop {
+    flex-wrap: wrap;
+  }
+  .shelfRow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .shelfRow .row {
+    grid-column: auto;
+  }
+  .shelfMeta {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .proofInfo.choice {
+    flex-wrap: wrap;
+  }
+  .compareTools4 {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+  }
+  .compareTools4 label {
+    grid-row: 2;
+    grid-column: 1/-1;
+    max-width: none;
+  }
+  .pairSelect,
+  .dualPaper {
+    gap: 10px;
+  }
+}
+@media (max-width: 620px) {
+  .labTop .row {
+    gap: 2px;
+    justify-content: space-between;
+  }
+  .labTop .row button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .labTop .row button svg {
+    display: none;
+  }
+  .labTop .row .red {
+    padding-inline: 9px;
+  }
+  .shelfHead {
+    padding-bottom: 7px;
+  }
+  .shelfHead button,
+  .shelfActions button {
+    font-size: 13px;
+    padding-inline: 7px;
+    gap: 5px;
+  }
+  .shelfActions {
+    gap: 6px;
+  }
+  .shelfRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-block: 12px;
+  }
+  .shelfRow .row {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .shelfRow .shelfText {
+    width: 100%;
+  }
+  .shelfPrint,
+  .unavailable {
+    flex: 1;
+    font-size: 21px;
+  }
+  .shelfMeta {
+    display: grid;
+    font-size: 13px;
+  }
+  .shelfRow h2 {
+    font-size: 20px;
+  }
+  .shelfHead h1 {
+    font-size: 20px;
+  }
+  .compareTools4 .row button {
+    font-size: 12px;
+    padding: 4px;
+  }
+  .compareTools4 .red {
+    font-size: 12px;
+    padding: 5px 7px;
+    gap: 4px;
+  }
+  .compareTools4 .red svg {
+    width: 15px;
+  }
+  .pairSelect select {
+    width: 0;
+    font-size: 14px;
+    padding-inline: 2px;
+  }
+  .pairSelect button {
+    font-size: 14px;
+    width: 36px;
+    gap: 0;
+    padding: 0;
+  }
+  .pairSelect button svg {
+    width: 13px;
+  }
+  .dualPaper {
+    grid-template-columns: 100%;
+    gap: 18px;
+  }
+  .dualPaper > section {
+    padding-inline: 7px;
+  }
+  .proofInfo {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .proofInfo.choice {
+    padding-block: 0;
+  }
+  .proofInfo.choice button {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+  .proofInfo.choice > span {
+    font-size: 12px;
+    gap: 0 8px;
+  }
+  .metricsHead h2 {
+    font-size: 17px;
+  }
+  .metricRow,
+  .metricRow.legend {
+    font-size: 12px;
+  }
+  .metricRow small {
+    font-size: 11px;
+  }
+  .metricRow {
+    gap: 4px;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+  .metricRow bdi {
+    font-size: 12px;
+  }
+}
+.headTools {
+  display: flex;
+  gap: 8px;
+}
+.headTools .numbers {
+  color: var(--red);
+  border-bottom: 1px solid var(--red);
+}
+.statLine {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  color: #555;
+}
+.statLine bdi {
+  font-weight: 800;
+  color: #111;
+}
+@media (max-width: 620px) {
+  .headTools {
+    gap: 0;
+  }
+  .headTools button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .headTools svg {
+    display: none;
+  }
+  .compareSystems .shelfHead h1 {
+    font-size: 18px;
+  }
+  .metricRow {
+    grid-template-columns: 1.15fr 1fr 1fr 1fr;
+    padding-block: 8px;
+  }
+  .metricRow small {
+    font-size: 12px;
+  }
+  .metricRow .diff bdi,
+  .metricRow > div > bdi {
+    font-size: 13px;
+  }
+  .metricsHead {
+    margin-top: 14px;
+  }
+  .shelfMeta {
+    min-width: 98px;
+    gap: 6px;
+  }
+}

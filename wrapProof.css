@@ -1,0 +1,234 @@
+.compareTools .wrapToggle {
+  margin-inline-end: auto;
+  background: #eff2f2;
+  font-size: 15px;
+  padding-inline: 14px;
+}
+.compareTools .wrapToggle[aria-pressed="true"] {
+  background: #111;
+  color: white;
+}
+.wrapSettings,
+.wrapSettings label,
+.wrapSettings span,
+.wrapSummary,
+.wrapSummary strong,
+.wrapCaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wrapSettings {
+  background: #edf0f0;
+  padding: 10px 16px;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.wrapSettings input[type="number"],
+.wrapSettings select {
+  width: 84px;
+  height: 44px;
+  padding-inline: 9px;
+}
+.wrapSettings input[type="range"] {
+  flex: 1;
+  min-width: 100px;
+  height: 44px;
+}
+.wrapSettings [role="alert"] {
+  color: #aa2114;
+}
+.wrapSummary {
+  flex-wrap: wrap;
+  min-height: 52px;
+  gap: 6px 15px;
+  font-size: 14px;
+}
+.wrapSummary strong {
+  color: #006055;
+  gap: 5px;
+}
+.wrapSummary[data-state="over"] strong,
+.wrapOverflow:not([data-px="0"]),
+.wrapRetry {
+  color: #b42114;
+}
+.wrapSummary svg,
+.wrapCaption svg {
+  height: 18px;
+  width: 18px;
+}
+.wrapPan {
+  max-width: 100%;
+  overflow: auto;
+  max-height: clamp(230px, 37svh, 460px);
+  background: #e9eded;
+  overscroll-behavior-inline: contain;
+}
+.wrapPage {
+  width: max-content;
+  margin-inline: auto;
+  min-height: 0;
+}
+.wrapText {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+}
+.wrapCaption {
+  min-height: 44px;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #455456;
+}
+.wrapCaption bdi {
+  margin: auto;
+}
+.wrapCaption button {
+  width: 44px;
+  padding: 0;
+}
+@media (max-width: 760px) {
+  .compareTools .wrapToggle {
+    width: 100%;
+    font-size: 14px;
+  }
+  .wrapSettings {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 7px;
+    gap: 0 5px;
+    font-size: 13px;
+  }
+  .wrapSettings label,
+  .wrapSettings span {
+    gap: 5px;
+  }
+  .wrapSettings input[type="number"] {
+    width: 65px;
+    padding-inline: 3px;
+    font-size: 16px;
+  }
+  .wrapSettings select {
+    width: 50px;
+    padding-inline: 4px;
+    font-size: 16px;
+  }
+  .wrapSettings input[type="range"],
+  .wrapSettings [role="alert"] {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .wrapSettings [role="alert"] {
+    grid-row: 3;
+  }
+  .wrapSummary {
+    gap: 4px 10px;
+    font-size: 13px;
+  }
+  .wrapPan {
+    max-height: 36svh;
+  }
+  .columns.wrapping section:not(.adjust) > .row {
+    display: flex;
+    justify-content: space-between;
+  }
+}
+
+.wrapIndex {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.wrapIndex:empty {
+  display: none;
+}
+.wrapIndex button {
+  border-inline-start: 4px solid #667277;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 9px 12px;
+  background: #edf0f0;
+  font-size: 14px;
+}
+.wrapIndex span {
+  overflow-wrap: anywhere;
+}
+.wrapIndex button[data-state="fit"] {
+  border-color: #006455;
+  background: #ebf7f3;
+  color: #005645;
+}
+.wrapIndex button[data-state="over"],
+.wrapIndex button[data-state="error"] {
+  border-color: #c32618;
+  background: #fff1ef;
+  color: #ae2115;
+}
+.wrapIndex button:hover {
+  text-decoration: underline;
+}
+.wrapPan:focus {
+  outline: 2px solid #c32618;
+  outline-offset: 2px;
+}
+@media (max-width: 620px) {
+  .wrapIndex {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wrapIndex button {
+    display: grid;
+    justify-content: stretch;
+    text-align: start;
+    padding: 6px 9px;
+    font-size: 13px;
+    gap: 0;
+  }
+  .wrapSettings input[type="number"] {
+    width: 74px;
+  }
+}
+
+@media (min-width: 761px) {
+  @supports (grid-template-rows: subgrid) {
+    .columns.wrapping > section {
+      display: grid;
+      grid-row: span 6;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+    .columns.wrapping .wrapProof {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+      min-width: 0;
+    }
+    .columns.wrapping .wrapPan {
+      min-width: 0;
+      min-height: 0;
+    }
+    .columns.wrapping .wrapPage {
+      min-height: 100%;
+      background: var(--proof-background, #fff);
+    }
+  }
+}
+
+@media (min-width: 761px) and (max-width: 950px) {
+  .filters.compareTools {
+    gap: 6px;
+  }
+  .filters.compareTools button {
+    font-size: 14px;
+    gap: 5px;
+    padding-inline: 9px;
+  }
+}

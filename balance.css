@@ -1,0 +1,175 @@
+.balanceLab {
+  margin-block: 12px;
+}
+.balanceToggle {
+  color: #ad2216;
+  border: 1px solid #c4cccd;
+}
+.balanceToggle[aria-expanded="true"] {
+  background: #121d21;
+  color: white;
+}
+.balancePanel {
+  background: #eaf0f0;
+  padding: 16px;
+}
+.balanceTools,
+.balanceOptions,
+.balanceFoot,
+.balanceName,
+.balanceMetrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.balanceTools select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.balanceTools bdi,
+.balanceName bdi {
+  font-size: 14px;
+  color: #37484d;
+}
+.balanceOptions {
+  justify-content: center;
+  gap: 0;
+  margin: 10px 0;
+}
+.balanceOptions button {
+  min-width: 128px;
+}
+.balanceOptions button[aria-pressed="true"] {
+  background: #121d21;
+  color: white;
+}
+.balanceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  position: relative;
+}
+.balanceGrid[data-supported="false"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.balanceCard {
+  min-width: 0;
+  padding: 12px;
+  background: white;
+  border-top: 3px solid #a9b7b8;
+}
+.balanceCard[data-active="true"] {
+  border-color: #c32618;
+}
+.balanceName {
+  margin-bottom: 8px;
+}
+.balanceName strong {
+  font-weight: 800;
+  font-size: 17px;
+}
+.balancePan {
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  background: #f0f3f3;
+  max-height: 38svh;
+}
+.balanceText {
+  margin-inline: auto;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+}
+.balanceMetrics {
+  padding-top: 9px;
+  border-top: 1px solid #dfe3e3;
+  gap: 6px;
+}
+.balanceMetrics span {
+  display: grid;
+  color: #445055;
+  font-size: 14px;
+}
+.balanceMetrics b,
+.balanceMetrics bdi {
+  color: #10191d;
+  font-size: 18px;
+  font-weight: 800;
+}
+.balanceFoot {
+  margin-block: 12px;
+  font-weight: 700;
+}
+.balancePanel p {
+  color: #425154;
+  font-size: 14px;
+}
+.balanceWarning {
+  color: #ac2315;
+}
+@media (max-width: 700px) {
+  .balanceToggle,
+  .balanceCopy {
+    width: 100%;
+  }
+  .balancePanel {
+    padding: 10px;
+  }
+  .balanceGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .balanceCard {
+    padding: 8px;
+  }
+  .balanceCard[data-active="false"] {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .balanceOptions button {
+    flex: 1;
+    min-width: 0;
+  }
+  .balanceTools select {
+    width: 100%;
+  }
+  .balanceTools {
+    justify-content: center;
+    gap: 5px;
+  }
+  .balanceFoot {
+    gap: 7px;
+  }
+  .balanceTools bdi,
+  .balanceName bdi,
+  .balancePanel p {
+    font-size: 13px;
+  }
+}
+.balanceNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #384c50;
+  margin-top: 6px;
+}
+.balanceNav button {
+  min-width: 46px;
+  padding-inline: 10px;
+}
+.balanceNav svg {
+  width: 18px;
+}
+.balanceCard[data-active="true"] .balanceName strong {
+  color: #aa2415;
+}
+.balanceTools select {
+  border: 1px solid #bac6c7;
+}

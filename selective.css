@@ -1,0 +1,325 @@
+.reviewTools {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.reviewTools button {
+  flex: 1;
+  margin: 0;
+  padding-inline: 8px;
+}
+.projectReview.selecting {
+  width: min(96vw, 1090px);
+  max-width: 96vw;
+  max-height: 94svh;
+}
+.projectReview.selecting > .transferHead,
+.projectReview.selecting > .transferBody,
+.projectReview.selecting > .transferFooter {
+  display: none;
+}
+.selectSheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: #10191d;
+}
+.selectTop,
+.selectTabs,
+.pickRow,
+.pickHead,
+.editTag,
+.selectFoot,
+.selectFoot label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.selectTop {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.selectTop button,
+.pickHead button {
+  color: var(--red);
+  padding: 5px;
+}
+.selectTop h2 {
+  font-size: 23px;
+}
+.selectBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(305px, 1fr);
+  gap: 24px;
+  padding: 18px 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.editProof,
+.pickPanel {
+  min-width: 0;
+}
+.selectTabs {
+  gap: 0;
+  margin-bottom: 12px;
+}
+.selectTabs button {
+  flex: 1;
+  padding: 3px;
+  border-bottom: 2px solid var(--rule);
+}
+.selectTabs [aria-pressed="true"] {
+  border-color: var(--red);
+}
+.selectTabs svg {
+  color: var(--red);
+}
+.editPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.editCanvas {
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  position: relative;
+  height: clamp(220px, 36vh, 420px);
+  padding: 10px;
+  background: #ebeeef;
+}
+.editCanvas canvas {
+  position: static;
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  filter: drop-shadow(0 2px 3px #0002);
+}
+.editCanvas span {
+  position: absolute;
+}
+.editTag {
+  margin-top: 6px;
+  font-size: 17px;
+}
+.editSide:last-child .editTag,
+.sourceWarn,
+.editHealth[data-warning="true"],
+.selectFoot [role="alert"] {
+  color: var(--red);
+}
+.editHealth {
+  color: #166552;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.editHealth small {
+  display: block;
+  font-size: 13px;
+}
+.editSummary {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: #f2f5f5;
+  font-size: 14px;
+}
+.pickPanel {
+  border-inline-start: 1px solid var(--rule);
+  padding-inline-start: 20px;
+}
+.pickPanel small {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #525b5d;
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.pickPanel h3 {
+  font-size: 16px;
+  margin: 12px 0 5px;
+}
+.pickRow {
+  min-height: 47px;
+  cursor: pointer;
+  justify-content: start;
+  border-bottom: 1px solid #e0e4e5;
+  padding: 5px 8px;
+}
+.pickRow[data-on="true"] {
+  background: #fff1ef;
+  color: #a42117;
+}
+.pickRow input {
+  margin: 0;
+  min-height: 0;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  cursor: pointer;
+  padding: 0;
+}
+.pickRow span {
+  font-weight: 750;
+  white-space: nowrap;
+}
+.pickRow bdi {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
+.selectFoot {
+  padding: 14px 22px;
+  flex-wrap: wrap;
+  background: #f2f5f5;
+}
+.selectFoot label {
+  flex: 1;
+  min-width: 0;
+}
+.selectFoot input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+}
+.selectFoot small,
+.selectFoot [role="alert"] {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .selectBody {
+    grid-template-columns: minmax(0, 1.32fr) minmax(280px, 1fr);
+    gap: 14px;
+    padding: 12px;
+  }
+  .pickPanel {
+    padding-inline-start: 10px;
+  }
+  .editCanvas {
+    height: 26vh;
+  }
+}
+@media (max-width: 680px) {
+  .reviewTools button {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .selectBody {
+    display: block;
+    padding: 0 10px 8px;
+  }
+  .selectTop {
+    padding: 5px 10px;
+  }
+  .selectTop h2 {
+    font-size: 18px;
+  }
+  .selectTop button {
+    font-size: 13px;
+    padding-inline: 3px;
+    gap: 3px;
+  }
+  .editCanvas {
+    height: clamp(125px, 21svh, 195px);
+    padding: 5px;
+  }
+  .selectTabs {
+    margin-bottom: 6px;
+  }
+  .editTag {
+    font-size: 14px;
+    margin-top: 3px;
+  }
+  .editHealth {
+    font-size: 12px;
+  }
+  .editSummary {
+    font-size: 13px;
+    padding: 5px 7px;
+    margin-top: 6px;
+  }
+  .pickPanel {
+    padding: 0;
+    border: none;
+  }
+  .pickRow {
+    min-height: 44px;
+  }
+  .selectFoot {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .selectFoot label {
+    flex-basis: 100%;
+  }
+  .selectFoot button {
+    flex: 1;
+    font-size: 14px;
+    padding: 4px;
+  }
+  .pickPanel h3 {
+    margin: 8px 0 0;
+  }
+}
+
+.pickSource {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.6;
+}
+.pickPanel .pickSource {
+  margin: 0;
+}
+.pickExpand {
+  color: var(--red);
+  padding: 4px 0;
+  font-size: 14px;
+}
+.pickPanel[data-expanded="true"] .pickSource,
+.pickPanel[data-expanded="true"] .pickRow bdi {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: visible;
+}
+.pickPanel[data-expanded="true"] .pickRow {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-block: 9px;
+}
+.pickPanel[data-expanded="true"] .pickRow bdi {
+  width: 100%;
+  padding-inline-start: 30px;
+}
+.selectFoot bdi {
+  font-weight: 800;
+}
+.pickPanel .pickRow bdi {
+  min-width: 0;
+}
+.pickRow input {
+  accent-color: var(--red);
+}
+@media (max-width: 680px) {
+  .pickHead {
+    margin-top: 4px;
+  }
+  .pickPanel .pickSource {
+    font-size: 13px;
+  }
+  .selectFoot label {
+    gap: 7px;
+  }
+  .editCanvas {
+    height: clamp(125px, 19svh, 184px);
+  }
+  .selectTop button {
+    min-width: 44px;
+  }
+}
