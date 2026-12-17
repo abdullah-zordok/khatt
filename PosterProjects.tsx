@@ -24,6 +24,14 @@ export default function PosterProjects({
 }) {
   const t = (ar: string, eng: string) => (en ? eng : ar);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [invalidName, markName] = useState(false);
+  function focusNext(selector: string, index = 0) {
+    requestAnimationFrame(() => {
+      const modal = dialog.current;
+      if (modal?.open)
+        modal.querySelectorAll<HTMLElement>(selector)[index]?.focus();
+    });
+  }
   const [items, list] = useState<Project[]>([]),
     [name, rename] = useState(""),
     [error, warn] = useState(""),
@@ -49,6 +57,7 @@ export default function PosterProjects({
     [busy, loading] = useState(false);
   async function inspect(file?: File) {
     if (!file) return;
+    markName(false);
     const request = ++pending.current;
     warn("");
     announce("");
@@ -79,6 +88,7 @@ export default function PosterProjects({
             "Invalid project file or settings.",
           ),
       );
+      focusNext(".importProject");
     } finally {
       if (request === pending.current) loading(false);
     }
@@ -108,13 +118,14 @@ export default function PosterProjects({
       return;
     review(undefined);
     if (keep) {
-      dialog.current?.scrollTo(0, 0);
+      focusNext(".openProject");
       return;
     }
     set(openProject(fresh));
     dialog.current!.close();
   }
   function show() {
+    markName(false);
     rename(d.name);
     announce("");
     warn("");
@@ -125,6 +136,7 @@ export default function PosterProjects({
       warn(failed);
     }
     dialog.current!.showModal();
+    dialog.current!.scrollTop = 0;
   }
   function commit(next: Project[], message: string) {
     try {
@@ -140,7 +152,10 @@ export default function PosterProjects({
   }
   function save(copy: boolean) {
     if (!name.trim()) {
-      warn(t("أدخل اسم المشروع", "Enter a project name"));
+      warn("");
+      announce("");
+      markName(true);
+      focusNext("form input");
       return;
     }
     const old = items.find((p) => p.id === d.id);
@@ -178,6 +193,7 @@ export default function PosterProjects({
         : undefined;
     trash({ index, p, detached, original: d });
     if (detached) set(detached);
+    focusNext(".restoreProject");
   }
   function undo() {
     if (!removed) return;
@@ -185,12 +201,13 @@ export default function PosterProjects({
     next.splice(removed.index, 0, removed.p);
     if (commit(next, t("استُعيد المشروع", "Project restored"))) {
       if (d === removed.detached) set(removed.original);
+      focusNext(".openProject", removed.index);
       trash(null);
     }
   }
   return (
     <>
-      <button className="projectTrigger" onClick={show}>
+      <button className="projectTrigger" aria-haspopup="dialog" onClick={show}>
         <FolderOpen />
         {title}
       </button>
@@ -216,6 +233,7 @@ export default function PosterProjects({
           cancel={() => {
             review(undefined);
             warn("");
+            focusNext(".importProject");
           }}
           accept={accept}
         />
@@ -256,10 +274,20 @@ export default function PosterProjects({
             <input
               dir="auto"
               maxLength={64}
+              aria-invalid={invalidName}
+              aria-describedby={invalidName ? "projectNameError" : undefined}
               value={name}
-              onChange={(e) => rename(e.target.value)}
+              onChange={(e) => {
+                rename(e.target.value);
+                if (e.target.value.trim()) markName(false);
+              }}
             />
           </label>
+          {invalidName && (
+            <p id="projectNameError" role="alert">
+              {t("أدخل اسم المشروع", "Enter a project name")}
+            </p>
+          )}
           <div className="projectActions">
             <button className="red" type="submit">
               {d.id
@@ -280,6 +308,7 @@ export default function PosterProjects({
         <section className="transferEntry">
           <button
             className="importProject"
+            aria-describedby={error ? "projectError" : undefined}
             disabled={busy}
             onClick={() => picker.current?.click()}
           >
@@ -295,7 +324,13 @@ export default function PosterProjects({
             )}
           </small>
         </section>
-        {error ? <p role="alert">{error}</p> : <p role="status">{notice}</p>}
+        {error ? (
+          <p id="projectError" role="alert">
+            {error}
+          </p>
+        ) : (
+          <p role="status">{notice}</p>
+        )}
         {removed && (
           <button className="restoreProject" onClick={undo}>
             <Undo2 />

@@ -24,6 +24,11 @@ export async function round6(browser, root) {
     );
   }
   const ready = () => q(".getPoster:enabled").waitFor();
+  async function checkClipping() {
+    await q("#pngStatus").filter({ hasText: /النص مقصوص|Clipped/ }).waitFor();
+    assert.ok(await q(".getPoster").isDisabled());
+    await q(".fitHere:enabled").waitFor();
+  }
   async function download(name, w, h) {
     await ready();
     const [item] = await Promise.all([
@@ -209,13 +214,13 @@ export async function round6(browser, root) {
       await q(".postOptions").first().locator("button").first().click();
       await fields.first().fill("ABCDEFGHI");
       await q(".postScale input").press("End");
-      await p.getByText(/خطر القص|Clipping risk/).waitFor();
+      await checkClipping();
       await q(".posterEdit .dark").click();
       await ready();
       assert.ok(Number(await q(".postScale input").inputValue()) < 150);
       await q(".postOptions").last().locator("button").last().click();
       assert.equal(await q(".postScale input").inputValue(), "150");
-      await p.getByText(/خطر القص|Clipping risk/).waitFor();
+      await checkClipping();
       await q(".posterTools input").uncheck();
       assert.equal(await q(".safe").count(), 0);
       assert.equal(await storage(), before);

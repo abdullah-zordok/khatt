@@ -55,14 +55,28 @@ function proof(
 
 export default function Series(props: Props) {
   const [open, show] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   const label = props.en ? "Poster series" : "سلسلة ملصقات";
   return (
     <>
-      <button className="seriesTrigger" onClick={() => show(true)}>
+      <button
+        ref={trigger}
+        className="seriesTrigger"
+        aria-haspopup="dialog"
+        onClick={() => show(true)}
+      >
         <Layers />
         {label}
       </button>
-      {open && <Sheet {...props} close={() => show(false)} />}
+      {open && (
+        <Sheet
+          {...props}
+          close={() => {
+            show(false);
+            requestAnimationFrame(() => trigger.current?.focus());
+          }}
+        />
+      )}
     </>
   );
 }
@@ -286,7 +300,7 @@ function Sheet({
           <X />
         </button>
       </div>
-      <div className="seriesSizes">
+      <div className="seriesSizes" role="group" aria-label={t("المقاسات", "Sizes")}>
         {formats.map((f, i) => (
           <label key={i}>
             <input

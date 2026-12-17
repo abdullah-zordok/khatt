@@ -413,7 +413,16 @@ function SelectFont({
     </select>
   );
 }
+const stackedBar = window.matchMedia("(max-width: 880px)");
+function watchBar(update: () => void) {
+  stackedBar.addEventListener("change", update);
+  return () => stackedBar.removeEventListener("change", update);
+}
 function App() {
+  const stacked = React.useSyncExternalStore(
+    watchBar,
+    () => stackedBar.matches,
+  );
   const [english, language] = state(false);
   en = english;
   const [page, show] = state(current);
@@ -462,6 +471,15 @@ function App() {
   const [present, presenting] = state(false);
   const [busy, loading] = state(false);
   const recovering = useRef(false);
+  const focusImported = useRef(false);
+  useLayoutEffect(() => {
+    if (!focusImported.current) return;
+    focusImported.current = false;
+    const target = document.querySelector<HTMLElement>(
+      ".editor h1, .studio .previewSizes [aria-pressed=true]",
+    );
+    target?.focus({ preventScroll: true });
+  });
   function openFont(library: unknown = false) {
     recovering.current = library === true;
     fontFail("");
@@ -499,6 +517,7 @@ function App() {
       else if (page === 2)
         columns(cols.map((c, j) => (j === 1 ? change(c, i) : c)));
       else select(i);
+      focusImported.current = true;
       importRef.current?.close();
       form.reset();
       flash(t("تم تحميل الخط محليًا", "Font loaded locally"));
@@ -652,18 +671,31 @@ function App() {
     link(true);
     nav(2);
   };
+  const sampleInput = (
+    <textarea
+      id="sampleInput"
+      rows={1}
+      maxLength={300}
+      aria-label={t("نص العينة", "Sample text")}
+      placeholder={t("اكتب هنا…", "Type here…")}
+      dir={s.dir}
+      value={s.text}
+      onChange={(e) => patch({ text: e.target.value })}
+    />
+  );
   const textBox = (
     <div className="textBox">
-      <PenLine />
-      <textarea
-        rows={1}
-        maxLength={300}
-        aria-label={t("نص العينة", "Sample text")}
-        placeholder={t("اكتب هنا…", "Type here…")}
-        dir={s.dir}
-        value={s.text}
-        onChange={(e) => patch({ text: e.target.value })}
-      />
+      {page === 0 ? (
+        <label className="sampleLabel" htmlFor="sampleInput">
+          <PenLine />
+          {t("نص العينة", "Sample text")}
+        </label>
+      ) : (
+        <>
+          <PenLine />
+          {sampleInput}
+        </>
+      )}
       {(page === 0 || page === 2) && (
         <Coverage
           key={page}
@@ -697,6 +729,7 @@ function App() {
           ))}
         </select>
       </label>
+      {page === 0 && sampleInput}
     </div>
   );
   const actions = (
@@ -752,6 +785,31 @@ function App() {
     axes(false);
     lic(false);
   };
+  const navigation = (
+    <nav key="primary" aria-label={t("التنقل الرئيسي", "Main navigation")}>
+      {[0, 7, 1, 2, 3, 6, 4].map((i) => (
+        <a
+          href={paths[i]}
+          key={i}
+          aria-current={i === page ? "page" : undefined}
+          onClick={(e) => {
+            if (!e.ctrlKey && !e.metaKey) {
+              e.preventDefault();
+              nav(i);
+            }
+          }}
+        >
+          {i === 1 && !en ? (
+            <span>
+              <span className="indexPrefix">فهرس </span>الخطوط
+            </span>
+          ) : (
+            labels[i]
+          )}
+        </a>
+      ))}
+    </nav>
+  );
   return (
     <>
       <header>
@@ -771,48 +829,29 @@ function App() {
             />
             <b>KHATT</b>
           </button>
-          <nav>
-            {[0, 7, 1, 2, 3, 6, 4].map((i) => (
-              <a
-                href={paths[i]}
-                key={i}
-                aria-current={i === page ? "page" : undefined}
-                onClick={(e) => {
-                  if (!e.ctrlKey && !e.metaKey) {
-                    e.preventDefault();
-                    nav(i);
-                  }
-                }}
-              >
-                {i === 1 && !en ? (
-                  <span>
-                    <span className="indexPrefix">فهرس </span>الخطوط
-                  </span>
-                ) : (
-                  labels[i]
-                )}
-              </a>
-            ))}
-          </nav>
-          <button className="lang" onClick={() => language(!en)}>
-            {en ? "عربي" : "EN"}
-          </button>
-          <button
-            className="red"
-            onClick={() => {
-              if (page !== 7) return nav(5);
-              const download =
-                document.querySelector<HTMLButtonElement>(".getPoster");
-              if (download?.disabled)
-                document
-                  .querySelector<HTMLElement>(".posterFoot [role=status]")
-                  ?.focus();
-              else download?.click();
-            }}
-          >
-            <Download />
-            {labels[5]}
-          </button>
+          {!stacked && navigation}
+          <div className="headerTools">
+            <button className="lang" onClick={() => language(!en)}>
+              {en ? "عربي" : "EN"}
+            </button>
+            <button
+              className="red"
+              onClick={() => {
+                if (page !== 7) return nav(5);
+                const download =
+                  document.querySelector<HTMLButtonElement>(".getPoster");
+                if (download?.disabled)
+                  document
+                    .querySelector<HTMLElement>(".posterFoot [role=status]")
+                    ?.focus();
+                else download?.click();
+              }}
+            >
+              <Download />
+              {labels[5]}
+            </button>
+          </div>
+          {stacked && navigation}
         </div>
       </header>
       {warning && (
@@ -869,7 +908,10 @@ function App() {
                       key={i}
                       className={"entry " + (s.font === i ? "selected" : "")}
                     >
-                      <button onClick={() => select(i)}>
+                      <button
+                        aria-current={s.font === i ? "true" : undefined}
+                        onClick={() => select(i)}
+                      >
                         <small>
                           {i < 9 ? num(0) : null}
                           {num(i + 1)}
@@ -892,58 +934,65 @@ function App() {
               {localButton}
             </aside>
             <section className={"editor " + (expanded ? "editing" : "")}>
-              <div className="spread top">
-                <div className="row">
-                  <h1>{name(s.font)}</h1>
-                  <span className="latin">
-                    {local(s.font)
-                      ? t("محلي", "Local")
-                      : en
-                        ? fonts[s.font].ar
-                        : fonts[s.font].en}
-                  </span>
+              <div className="editorHead">
+                <div className="spread top">
+                  <div className="row">
+                    <h1 tabIndex={-1}>{name(s.font)}</h1>
+                    <span className="latin">
+                      {local(s.font)
+                        ? t("محلي", "Local")
+                        : en
+                          ? fonts[s.font].ar
+                          : fonts[s.font].en}
+                    </span>
+                  </div>
+                  <div className="row">
+                    <button
+                      className="proofBtn"
+                      onClick={() => {
+                        const d = proof.current!;
+                        presenting(true);
+                        d.showModal();
+                      }}
+                    >
+                      <Maximize />
+                      {t("عرض", "Proof")}
+                    </button>
+                    {!local(s.font) && (
+                      <Icon title={titleSave} click={() => open("save")}>
+                        <Bookmark />
+                      </Icon>
+                    )}
+                    <Icon title={t("استعادة الأصل", "Reset")} click={reset}>
+                      <RotateCcw />
+                    </Icon>
+                  </div>
                 </div>
-                <div className="row">
+                <div className="quickOut">
                   <button
-                    className="proofBtn"
                     onClick={() => {
-                      const d = proof.current!;
-                      presenting(true);
-                      d.showModal();
+                      if (draft?.dirty && !confirm(discardMessage(en))) return;
+                      setDraft({ ...newPoster(s, en), dirty: true });
+                      nav(7);
                     }}
                   >
-                    <Maximize />
-                    {t("عرض", "Proof")}
+                    {t("إنشاء ملصق", "Make poster")}
                   </button>
-                  {!local(s.font) && (
-                    <Icon title={titleSave} click={() => open("save")}>
-                      <Bookmark />
-                    </Icon>
-                  )}
-                  <Icon title={t("استعادة الأصل", "Reset")} click={reset}>
-                    <RotateCcw />
-                  </Icon>
+                  <button className="sampleExport" onClick={() => nav(5)}>
+                    <Download />
+                    {t("تصدير PNG", "Export PNG")}
+                  </button>
                 </div>
-              </div>
-              <div className="quickOut">
-                <button
-                  onClick={() => {
-                    if (draft?.dirty && !confirm(discardMessage(en))) return;
-                    setDraft({ ...newPoster(s, en), dirty: true });
-                    nav(7);
-                  }}
-                >
-                  {t("إنشاء ملصق", "Make poster")}
-                </button>
-                <button onClick={() => nav(5)}>
-                  <Download />
-                  PNG
-                </button>
               </div>
               <div className="board">
                 <Preview s={s} guides={guides} />
                 <div className="toolbar">
-                  <div className="row" dir="ltr">
+                  <div
+                    className="row"
+                    dir="ltr"
+                    role="group"
+                    aria-label={t("محاذاة النص", "Text alignment")}
+                  >
                     {[AlignLeft, AlignCenter, AlignRight].map((A, i) => {
                       const align = ["left", "center", "right"][i];
                       return (
@@ -1050,7 +1099,7 @@ function App() {
         {page === 1 && (
           <>
             {textBox}
-            <div className="filters">
+            <div className="filters fontFilters">
               {localButton}
               {searchBox}
               <select
@@ -1102,7 +1151,7 @@ function App() {
                   >
                     {proofs[i] || "حُرُوف"}
                   </div>
-                  <div>
+                  <div className="fontInfo">
                     <div className="spread">
                       <div className="row">
                         <h2>{name(i)}</h2>
@@ -1218,9 +1267,8 @@ function App() {
                   link(!sync);
                 }}
               >
-                <Scaling />
+                {sync ? <Check /> : <Scaling />}
                 {t("مزامنة المقاسات", "Sync sizes")}
-                {sync && <Check />}
               </button>
               <button aria-pressed={pinned} onClick={() => pin(!pinned)}>
                 <Pin />
@@ -1589,7 +1637,11 @@ function App() {
               </p>
             </section>
             <section>
-              <div className="row">
+              <div
+                className="row exportSizes"
+                role="group"
+                aria-label={t("مقاس الصورة", "Image size")}
+              >
                 {[
                   [1080, 1080],
                   [1080, 1920],
@@ -1734,6 +1786,7 @@ function App() {
       </main>
       <dialog
         className="fontDialog"
+        aria-labelledby="fontHeading"
         ref={importRef}
         onCancel={(e) => {
           if (busy) e.preventDefault();
@@ -1742,7 +1795,9 @@ function App() {
       >
         <form onSubmit={loadFile}>
           <div className="spread">
-            <h2>{t("استيراد خط محلي", "Import local font")}</h2>
+            <h2 id="fontHeading">
+              {t("استيراد خط محلي", "Import local font")}
+            </h2>
             <button
               type="button"
               disabled={busy}
@@ -1762,6 +1817,11 @@ function App() {
           <input
             name="font"
             type="file"
+            aria-label={t("ملف الخط", "Font file")}
+            aria-invalid={!!fontError}
+            aria-describedby={fontError ? "fontError" : undefined}
+            disabled={busy}
+            onChange={() => fontFail("")}
             accept=".ttf,.otf,.woff,.woff2"
             required
           />
@@ -1772,7 +1832,11 @@ function App() {
               "I have permission to use this font",
             )}
           </label>
-          {fontError && <p role="alert">{fontError}</p>}
+          {fontError && (
+            <p id="fontError" role="alert">
+              {fontError}
+            </p>
+          )}
           <button className="red" disabled={busy}>
             {busy ? t("جارٍ الفحص…", "Checking…") : t("تحميل الخط", "Load font")}
           </button>
@@ -1792,7 +1856,12 @@ function App() {
           <X />
         </button>
       </dialog>
-      <dialog ref={modalRef} onCancel={() => dialog("")}>
+      <dialog
+        className="sampleDialog"
+        aria-labelledby="sampleHeading"
+        ref={modalRef}
+        onCancel={() => dialog("")}
+      >
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -1811,6 +1880,7 @@ function App() {
                 );
               } catch {
                 invalid(true);
+                e.currentTarget.querySelector("textarea")?.focus();
                 return;
               }
             } else if (modal !== "manual") {
@@ -1818,6 +1888,7 @@ function App() {
               if (modal.startsWith("delete")) items.splice(+modal.slice(6), 1);
               else if (!input.trim()) {
                 invalid(true);
+                e.currentTarget.querySelector("input")?.focus();
                 return;
               } else if (modal === "save")
                 items.push({ title: input.trim(), s, group: group.trim() });
@@ -1834,7 +1905,7 @@ function App() {
           }}
         >
           <div className="spread">
-            <h2>
+            <h2 id="sampleHeading">
               {modal === "import"
                 ? t("استيراد الإعداد", "Import settings")
                 : modal === "manual"
@@ -1851,18 +1922,28 @@ function App() {
             <textarea
               dir="ltr"
               aria-label="JSON / CSS"
+              aria-invalid={bad}
+              aria-describedby={bad ? "sampleIssue" : undefined}
               readOnly={modal === "manual"}
               onFocus={(e) => e.target.select()}
               value={input}
-              onChange={(e) => type(e.target.value)}
+              onChange={(e) => {
+                type(e.target.value);
+                invalid(false);
+              }}
             />
           ) : (
             !modal.startsWith("delete") && (
               <input
                 aria-label={t("اسم النسخة", "Copy name")}
+                aria-invalid={bad}
+                aria-describedby={bad ? "sampleIssue" : undefined}
                 maxLength={60}
                 value={input}
-                onChange={(e) => type(e.target.value)}
+                onChange={(e) => {
+                  type(e.target.value);
+                  if (e.target.value.trim()) invalid(false);
+                }}
               />
             )
           )}
@@ -1883,11 +1964,13 @@ function App() {
             </label>
           )}
           {bad && (
-            <p role="alert">
-              {t(
-                "بيانات غير صالحة. لم يتغيّر الإعداد.",
-                "Invalid input. Settings unchanged.",
-              )}
+            <p id="sampleIssue" role="alert">
+              {modal === "import"
+                ? t(
+                    "تحقّق من إعداد العينة بصيغة JSON. لم تتغيّر العينة.",
+                    "Check the sample JSON. Your sample is unchanged.",
+                  )
+                : t("أدخل اسم النسخة للحفظ.", "Enter a copy name to save.")}
             </p>
           )}
           <button className="red">{t("تأكيد", "Confirm")}</button>

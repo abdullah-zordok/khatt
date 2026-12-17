@@ -150,6 +150,19 @@ export default function PosterStudio({
     }
   }
   const [w, h] = sizes[d.format];
+  const clipped = loaded && rendered.overflow[d.format];
+  const returnToStatus = useRef(false);
+  const status = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (returnToStatus.current && (loaded || error)) {
+      returnToStatus.current = false;
+      status.current?.focus({ preventScroll: true });
+    }
+  }, [loaded, error, d, noFit]);
+  const editTitle = () =>
+    document
+      .querySelector<HTMLTextAreaElement>(".posterEdit textarea")
+      ?.focus();
   const canExport =
     loaded &&
     maps &&
@@ -166,7 +179,12 @@ export default function PosterStudio({
   const names = en ? ["Sweep", "Orbit", "Steps"] : ["انسياب", "مدار", "دَرَج"];
   const formats = en ? ["Square", "Story", "Wide"] : ["مربّع", "قصّة", "أفقي"];
   const actions = (
-    <button className="red getPoster" disabled={!canExport} onClick={download}>
+    <button
+      className="red getPoster"
+      aria-describedby="pngStatus"
+      disabled={!canExport}
+      onClick={download}
+    >
       <Download />
       {t("تنزيل PNG", "Download PNG")}
     </button>
@@ -180,6 +198,9 @@ export default function PosterStudio({
             {d.name || t("مسودة", "Draft")}
             {d.dirty ? t(" · غير محفوظة", " · Unsaved") : ""}
           </bdi>
+          <button className="returnEditor" onClick={() => go(0)}>
+            {t("العودة للمحرّر", "Back to editor")}
+          </button>
           <PosterProjects
             en={en}
             d={d}
@@ -189,9 +210,6 @@ export default function PosterStudio({
               set(next);
             }}
           />
-          <button className="returnEditor" onClick={() => go(0)}>
-            {t("العودة للمحرّر", "Back to editor")}
-          </button>
         </div>
       </div>
       <Series
@@ -310,49 +328,98 @@ export default function PosterStudio({
             })}
           </div>
           <div className="posterFoot">
-            <div role="status" tabIndex={-1}>
-              {!pair ? (
-                <strong>
-                  {t(
-                    "اختر الملف المطابق أو غيّر مصدر الخطوط",
-                    "Choose the matching file or change type source",
-                  )}
-                </strong>
-              ) : error ? (
-                <button
-                  onClick={() => {
-                    store(undefined);
-                    render(undefined);
-                    reload(retry + 1);
-                  }}
-                >
-                  {t("تعذّرت القراءة · إعادة المحاولة", "Read failed · Retry")}
-                </button>
-              ) : !d.title.trim() ? (
-                <strong>{t("أدخل عنوانًا", "Enter a title")}</strong>
-              ) : !maps || !loaded ? (
-                t("جارٍ الفحص…", "Checking…")
-              ) : (
-                <>
-                  {rendered.overflow[d.format] && (
-                    <strong>
-                      {t("خطر القص · اضبط المقاس", "Clipping risk · Resize")}
-                    </strong>
-                  )}
-                  {lost.length > 0 && (
-                    <strong>
-                      {t("محارف ناقصة", "Missing glyphs")}{" "}
-                      <bdi dir="ltr">
-                        {lost.slice(0, 4).join(" ")}
-                        {lost.length > 4 ? " …" : ""}
-                      </bdi>
-                    </strong>
-                  )}
-                  {!lost.length &&
-                    !rendered.overflow[d.format] &&
-                    t("جاهز للتنزيل", "Ready to download")}
-                </>
-              )}
+            <div className="posterCheck">
+              <div ref={status} id="pngStatus" role="status" tabIndex={-1}>
+                {!pair ? (
+                  <strong>
+                    {t(
+                      "اختر الملف المطابق أو غيّر مصدر الخطوط",
+                      "Choose the matching file or change type source",
+                    )}
+                  </strong>
+                ) : error ? (
+                  <button
+                    onClick={() => {
+                      store(undefined);
+                      render(undefined);
+                      reload(retry + 1);
+                    }}
+                  >
+                    {t("تعذّرت القراءة · إعادة المحاولة", "Read failed · Retry")}
+                  </button>
+                ) : !d.title.trim() ? (
+                  <strong>
+                    {t("العنوان مطلوب للتنزيل", "Title required for PNG")}
+                  </strong>
+                ) : !maps || !loaded ? (
+                  t("جارٍ فحص الخط والمقاس…", "Checking font and fit…")
+                ) : (
+                  <>
+                    {clipped && (
+                      <strong>
+                        {noFit
+                          ? t(
+                              "قص عند 30٪ · اختصر النص",
+                              "Clipped at 30% · Shorten text",
+                            )
+                          : t(
+                              "النص مقصوص · التنزيل معطّل",
+                              "Clipped · PNG disabled",
+                            )}
+                      </strong>
+                    )}
+                    {!clipped && undo !== null && (
+                      <b>
+                        {formats[d.format]} ·{" "}
+                        <bdi dir="ltr">
+                          {undo}% → {d.scale}%
+                        </bdi>{" "}
+                      </b>
+                    )}
+                    {lost.length > 0 && (
+                      <strong>
+                        {t("محارف ناقصة", "Missing glyphs")}{" "}
+                        <bdi dir="ltr">
+                          {lost.slice(0, 4).join(" ")}
+                          {lost.length > 4 ? " …" : ""}
+                        </bdi>
+                      </strong>
+                    )}
+                    {!lost.length &&
+                      !clipped &&
+                      t("جاهز للتنزيل", "Ready to download")}
+                  </>
+                )}
+              </div>
+              {pair &&
+                !error &&
+                (!d.title.trim() || (clipped && noFit) ? (
+                  <button className="fixTitle" onClick={editTitle}>
+                    {t("تحرير النص", "Edit text")}
+                  </button>
+                ) : loaded && maps && clipped ? (
+                  <button
+                    className="fitHere"
+                    onClick={() => {
+                      returnToStatus.current = true;
+                      fit();
+                    }}
+                  >
+                    <Scan />
+                    {t("ضبط تلقائي", "Auto-fit")}
+                  </button>
+                ) : undo !== null && loaded ? (
+                  <button
+                    className="undoHere"
+                    onClick={() => {
+                      returnToStatus.current = true;
+                      patch({ scale: undo });
+                    }}
+                  >
+                    <Undo2 />
+                    {t("تراجع", "Undo")}
+                  </button>
+                ) : null)}
             </div>
             <div className="packActions">
               {actions}
