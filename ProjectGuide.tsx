@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { family, fonts, variable } from "./domain";
 import { ready } from "./draw";
 import { retryFailedFonts } from "./fontLoading";
@@ -16,6 +16,7 @@ import SubtitleLab from "./SubtitleLab";
 import UIProof from "./UIProof";
 import "./guide.css";
 
+const BatchProof = lazy(() => import("./BatchProof"));
 const key = "khatt-project-guide-v1";
 const sample = "بَيْنَ السُّطُورِ حِكَايَةٌ — Design 2026";
 function readGuide() {
@@ -108,11 +109,17 @@ export default function ProjectGuide({
   }
   const menu = (
     <div className="guideMenu" role="navigation" aria-label={labels[8]}>
-      {paths.slice(8).map((path, i) => (
+      {paths.slice(8, 12).map((path, i) => (
         <a
           key={path}
           href={path}
-          aria-current={page === 8 + i ? "page" : undefined}
+          aria-current={
+            page === 8 + i
+              ? "page"
+              : page === 12 && i === 1
+                ? "location"
+                : undefined
+          }
           onClick={(e) => {
             if (!e.metaKey && !e.ctrlKey) {
               e.preventDefault();
@@ -266,6 +273,42 @@ export default function ProjectGuide({
       {sourceLine}
       {status}
       {lab(css, true)}
+      {(page === 9 || page === 12) && (
+        <div className="proofModes" role="navigation" aria-label={labels[9]}>
+          {[9, 12].map((id) => (
+            <a
+              key={id}
+              href={paths[id]}
+              aria-current={page === id ? "page" : undefined}
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey) {
+                  e.preventDefault();
+                  nav(id);
+                }
+              }}
+            >
+              {id === 9
+                ? t("عبارة واحدة", "Single phrase")
+                : t("مجموعة أزرار", "Button matrix")}
+            </a>
+          ))}
+        </div>
+      )}
+      {page === 12 && (
+        <Suspense
+          fallback={<p role="status">{t("جارٍ التحميل…", "Loading…")}</p>}
+        >
+          <BatchProof
+            key={body.font + "-" + body.w}
+            body={body}
+            en={en}
+            ready={!loading && !error}
+            failed={error}
+            revision={source.revision}
+            modified={recipe !== source.value}
+          />
+        </Suspense>
+      )}
       {page === 9 && (
         <UIProof recipe={recipe} ready={!loading && !error} en={en} />
       )}

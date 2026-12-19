@@ -122,7 +122,10 @@ async function measure(width, path, attempt) {
   await context.close();
 }
 try {
-  if (process.argv[4] === "test") {
+  if (process.argv[4] === "batch") {
+    const { checkBatch } = await import("./batch-browser.mjs");
+    await checkBatch(open, settled, out);
+  } else if (process.argv[4] === "test") {
     await retryGuide();
     await flows();
   } else {

@@ -4,14 +4,18 @@ import { sessionCoverage } from "./local";
 const bundled: Catalog = new Map();
 type Result = { maps: Catalog; failures: string[] };
 // One short-lived worker, one queued file per request, never any sample text.
-export function readMaps(retry: boolean, done: (r: Result) => void) {
+export function readMaps(
+  retry: boolean,
+  done: (r: Result) => void,
+  onlyKey?: string,
+) {
   const queue: { key: string; url: string }[] = [];
   const failed = new Set<string>();
   const pending: Map<string, Set<number>> = new Map();
   for (let i = 0; i < builtins; i++) {
     for (const w of variable(i) ? [fonts[i].range[0]] : fonts[i].range) {
       const key = mapKey(i, w);
-      if (bundled.has(key)) continue;
+      if ((onlyKey && key !== onlyKey) || bundled.has(key)) continue;
       pending.set(key, new Set());
       for (const [, url] of faces(i, w).matchAll(/url\("([^"]+)"\)/g))
         queue.push({ key, url });

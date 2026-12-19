@@ -27,7 +27,6 @@ import { ready } from "./draw";
 import { SystemPaper } from "./SystemPaper";
 import { LibraryView, useShelf } from "./LibraryView";
 import { missing } from "./library";
-import "./lab.css";
 
 function saveFile(name: string, content: string, mime: string) {
   const a = document.createElement("a");

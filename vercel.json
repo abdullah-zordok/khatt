@@ -12,7 +12,7 @@
   ],
   "rewrites": [
     {
-      "source": "/(fonts|compare|pairing|collection|export|system|posters|guide|proofs|subtitles|handoff)",
+      "source": "/(fonts|compare|pairing|collection|export|system|posters|guide|proofs|proofs/batch|subtitles|handoff)",
       "destination": "/index.html"
     }
   ]

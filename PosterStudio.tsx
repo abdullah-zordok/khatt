@@ -7,31 +7,12 @@ import { analyze, type Catalog } from "./coverage";
 import { readMaps } from "./coverageMaps";
 import { ready } from "./draw";
 import { paint, fitScale, sizes, type Draft } from "./poster";
-import "./poster.css";
 import "./projects.css";
 import Series from "./PosterSeries";
 import PosterPack from "./PosterPack";
 import PosterProjects from "./PosterProjects";
 import { editorSystem, reviseWork, type Work } from "./projects";
 
-export function newPoster(s: Spec, en: boolean): Work {
-  return {
-    source: "",
-    system: editorSystem(s),
-    sourceLabel: "",
-    id: "",
-    name: "",
-    revision: "",
-    dirty: false,
-    scales: [100, 100, 100],
-    title: s.text,
-    body: en ? "The rhythm of Arabic letters" : "إِيقَاعُ الحُرُوفِ العَرَبِيَّةِ",
-    signature: "KHATT   /   01",
-    design: 0,
-    format: 0,
-    scale: 100,
-  };
-}
 export default function PosterStudio({
   s,
   en,

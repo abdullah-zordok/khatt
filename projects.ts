@@ -24,6 +24,24 @@ export function editorSystem(s: Spec): SystemConfig {
   };
   return { ...systemDefault, recipe };
 }
+export function newPoster(s: Spec, en: boolean): Work {
+  return {
+    source: "",
+    system: editorSystem(s),
+    sourceLabel: "",
+    id: "",
+    name: "",
+    revision: "",
+    dirty: false,
+    scales: [100, 100, 100],
+    title: s.text,
+    body: en ? "The rhythm of Arabic letters" : "إِيقَاعُ الحُرُوفِ العَرَبِيَّةِ",
+    signature: "KHATT   /   01",
+    design: 0,
+    format: 0,
+    scale: 100,
+  };
+}
 export function reviseWork(d: Work, v: Partial<Work>): Work {
   const format = v.format ?? d.format;
   const scales = d.scales.map((n, i) => (i === format ? (v.scale ?? n) : n));

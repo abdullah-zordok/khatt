@@ -241,3 +241,37 @@
     order: -1;
   }
 }
+.proofModes {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+.proofModes a {
+  color: inherit;
+  display: grid;
+  align-items: center;
+  text-align: center;
+  min-height: 44px;
+  padding: 6px 18px;
+  text-decoration: none;
+  background: var(--soft);
+  font-weight: 700;
+}
+.proofModes a[aria-current],
+.proofModes a:hover {
+  background: #fff3f2;
+  color: var(--red);
+  box-shadow: inset 0 -3px currentColor;
+}
+@media (max-width: 560px) {
+  .proofModes a {
+    flex: 1;
+    padding-inline: 4px;
+  }
+  .guideLab:has(.proofModes) .guideSource {
+    padding-block: 6px;
+  }
+  .proofModes {
+    margin-bottom: 10px;
+  }
+}

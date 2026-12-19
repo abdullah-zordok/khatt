@@ -53,11 +53,14 @@ import TitleFit from "./TitleFit";
 import { smallest, largest } from "./fitTitle";
 import { WrapProof } from "./WrapProof";
 import Coverage from "./CoveragePanel";
-import { discardMessage } from "./projects";
+import { discardMessage, newPoster } from "./projects";
 import { missing as missingFonts } from "./library";
-import PosterStudio, { newPoster } from "./PosterStudio";
-import TypeLab from "./TypeLab";
+// These stylesheets also contain the logo, navigation, editor and gallery rules.
+import "./poster.css";
+import "./lab.css";
 import { systemDefault, switchFamily } from "./system";
+const PosterStudio = React.lazy(() => import("./PosterStudio"));
+const TypeLab = React.lazy(() => import("./TypeLab"));
 const ProjectGuide = React.lazy(() => import("./ProjectGuide"));
 const proofs = [
   "بَيَانٌ",
@@ -119,6 +122,7 @@ const paths = [
   "/proofs",
   "/subtitles",
   "/handoff",
+  "/proofs/batch",
 ];
 const current = () => Math.max(0, paths.indexOf(location.pathname));
 type Saved = { title: string; s: Spec; group?: string };
@@ -580,6 +584,7 @@ function App() {
     t("اختبار الواجهة", "UI proof"),
     t("النصوص الزمنية", "Subtitles"),
     t("التسليم", "Handoff"),
+    t("فحص الأزرار", "Button matrix"),
   ];
   useEffect(() => {
     const back = () => show(current());
@@ -885,26 +890,30 @@ function App() {
             </React.Suspense>
           </div>
         )}
-        {page === 6 && (
-          <TypeLab
-            value={system}
-            set={setSystem}
-            en={en}
-            recipe={recipe}
-            copy={copy}
-            openFont={openFont}
-          />
-        )}
-        {page === 7 && (
-          <PosterStudio
-            recover={() => openFont(true)}
-            s={s}
-            en={en}
-            d={poster}
-            set={setDraft}
-            go={nav}
-          />
-        )}
+        <React.Suspense
+          fallback={<p role="status">{t("جارٍ التحميل…", "Loading…")}</p>}
+        >
+          {page === 6 && (
+            <TypeLab
+              value={system}
+              set={setSystem}
+              en={en}
+              recipe={recipe}
+              copy={copy}
+              openFont={openFont}
+            />
+          )}
+          {page === 7 && (
+            <PosterStudio
+              recover={() => openFont(true)}
+              s={s}
+              en={en}
+              d={poster}
+              set={setDraft}
+              go={nav}
+            />
+          )}
+        </React.Suspense>
         {page > 0 && page < 6 && (
           <div className="heading">
             <h1>{labels[page]}</h1>

@@ -1,0 +1,280 @@
+.batchHead,
+.batchTools,
+.batchSpec,
+.batchVerdict {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.batchHead {
+  margin-bottom: 18px;
+}
+.batchDesk {
+  display: grid;
+  grid-template-columns: minmax(264px, 25%) minmax(0, 1fr);
+  gap: 3%;
+  align-items: start;
+}
+.batchInputs {
+  position: sticky;
+  top: 12px;
+  min-width: 0;
+}
+.batchTools {
+  min-height: 54px;
+  font-weight: 800;
+}
+.batchTools button {
+  padding: 6px 10px;
+}
+.guideLab #batchText {
+  display: block;
+  white-space: pre;
+  resize: vertical;
+  font-size: 17px;
+  line-height: 1.9;
+  border-color: #111;
+  min-height: 124px;
+  unicode-bidi: plaintext;
+}
+#batchText[aria-invalid="true"] {
+  border-color: var(--red);
+}
+.batchInputs small {
+  display: block;
+  margin-top: 10px;
+  color: #555;
+}
+.batchSpec {
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+  margin-top: 20px;
+  font-size: 18px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.batchSpec bdi:last-child {
+  font-size: 15px;
+}
+.batchResults {
+  min-width: 0;
+  container: matrix / inline-size;
+}
+.batchResults .batchTools {
+  border-bottom: 2px solid #111;
+}
+.batchTools strong {
+  font-size: 17px;
+}
+.batchProblems:before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.batchProblems[aria-pressed="true"]:before {
+  background: var(--red);
+  outline: 2px solid white;
+  outline-offset: -3px;
+}
+.batchNotice {
+  padding: 36px 16px;
+  text-align: center;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+.batchNotice button {
+  margin: 12px auto 0;
+}
+.batchResults table {
+  border-spacing: 0;
+  table-layout: fixed;
+  width: 100%;
+}
+.batchResults th,
+.batchResults td {
+  text-align: center;
+  border-bottom: 1px solid var(--rule);
+  padding: 12px 4px;
+}
+.batchResults thead th {
+  font-size: 14px;
+  color: #444;
+  background: var(--soft);
+}
+.batchResults thead th:first-child {
+  text-align: start;
+  padding-inline-start: 12px;
+}
+.batchResults thead th:nth-child(2) {
+  width: 132px;
+}
+.batchResults thead th:nth-child(3) {
+  width: 180px;
+}
+.batchResults thead th:nth-child(4) {
+  width: 236px;
+}
+.batchEdit {
+  justify-content: start;
+  text-align: start;
+  width: 100%;
+  padding: 8px;
+  gap: 10px;
+  font-size: 16px;
+}
+.batchEdit span {
+  font: 600 12px monospace;
+  color: #666;
+}
+.batchEdit bdi,
+.batchMissing {
+  overflow-wrap: anywhere;
+}
+.batchEdit svg {
+  flex: none;
+  margin-inline-start: auto;
+}
+.batchMock {
+  display: flex;
+  align-items: center;
+  background: #111;
+  color: white;
+  height: 48px;
+  margin: auto;
+}
+.batchMock span {
+  overflow: hidden;
+  white-space: pre;
+  text-align: center;
+  width: 100%;
+  unicode-bidi: isolate;
+}
+.batchVerdict {
+  justify-content: center;
+  gap: 4px;
+  font-size: 14px;
+  margin-top: 6px;
+  font-weight: 700;
+}
+.over,
+.batchMissing {
+  color: var(--red);
+  font-weight: 800;
+}
+.over .batchMock {
+  color: var(--red);
+  background: #fff3f2;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.batchRuler {
+  position: fixed;
+  inset: 0 auto auto 0;
+  overflow: hidden;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.batchRuler span {
+  display: block;
+  width: max-content;
+  white-space: pre;
+  unicode-bidi: isolate;
+}
+@container matrix (max-width:760px) {
+  .batchResults thead th:nth-child(n + 2) {
+    width: 20%;
+  }
+  .batchMock {
+    display: none;
+  }
+  .batchVerdict {
+    margin: 0;
+  }
+  .over {
+    background: #fff3f2;
+  }
+}
+@container matrix (max-width:480px) {
+  .batchResults :is(thead, tbody, table) {
+    display: block;
+  }
+  .batchResults tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .batchResults thead th:first-child {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+  }
+  .batchResults thead th:nth-child(n + 2) {
+    width: auto;
+  }
+  .batchResults tbody th,
+  .batchMissing {
+    grid-column: 1/-1;
+  }
+  .batchResults tbody th {
+    border: none;
+    padding: 4px 0;
+  }
+  .batchResults td,
+  .batchResults thead th {
+    padding: 8px 2px;
+  }
+  .batchTools strong {
+    font-size: 15px;
+  }
+  .batchTools button {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 870px) {
+  .batchDesk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .batchInputs {
+    position: static;
+  }
+  .guideLab #batchText {
+    height: 155px;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .batchSpec {
+    margin-top: 10px;
+    padding-top: 10px;
+    font-size: 16px;
+  }
+  .batchInputs small {
+    margin-top: 4px;
+  }
+  .batchHead {
+    margin-bottom: 4px;
+  }
+}
+@media (max-width: 560px) {
+  .batchHead h1 {
+    font-size: 21px;
+  }
+  .batchHead button {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+  .batchHead button svg {
+    display: none;
+  }
+  .batchInputs small {
+    font-size: 13px;
+  }
+  .batchResults thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+}
