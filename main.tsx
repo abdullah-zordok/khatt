@@ -57,6 +57,7 @@ import { discardMessage } from "./projects";
 import { missing as missingFonts } from "./library";
 import PosterStudio, { newPoster } from "./PosterStudio";
 import TypeLab from "./TypeLab";
+import ProjectGuide from "./ProjectGuide";
 import { systemDefault, switchFamily } from "./system";
 const proofs = [
   "بَيَانٌ",
@@ -119,6 +120,7 @@ const paths = [
   "/export",
   "/system",
   "/posters",
+  "/guide",
 ];
 const current = () => Math.max(0, paths.indexOf(location.pathname));
 type Saved = { title: string; s: Spec; group?: string };
@@ -575,6 +577,7 @@ function App() {
     t("تصدير", "Export"),
     t("النظام", "System"),
     t("ملصقات", "Posters"),
+    t("دليل الخطوط", "Type guide"),
   ];
   useEffect(() => {
     const back = () => show(current());
@@ -787,7 +790,7 @@ function App() {
   };
   const navigation = (
     <nav key="primary" aria-label={t("التنقل الرئيسي", "Main navigation")}>
-      {[0, 7, 1, 2, 3, 6, 4].map((i) => (
+      {[0, 7, 1, 2, 3, 6, 8, 4].map((i) => (
         <a
           href={paths[i]}
           key={i}
@@ -863,6 +866,7 @@ function App() {
         </p>
       )}
       <main>
+        {page === 8 && <ProjectGuide en={en} copy={copy} />}
         {page === 6 && (
           <TypeLab
             value={system}
