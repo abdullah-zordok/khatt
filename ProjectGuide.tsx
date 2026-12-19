@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { family, fonts, variable } from "./domain";
 import { ready } from "./draw";
+import { retryFailedFonts } from "./fontLoading";
 import {
   defaults,
   readRecipes,
@@ -247,7 +248,12 @@ export default function ProjectGuide({
   const status = error ? (
     <div role="alert">
       {t("تعذر تحميل الخطوط", "Could not load fonts")}
-      <button onClick={() => setRetry((n) => n + 1)}>
+      <button
+        onClick={() => {
+          retryFailedFonts();
+          setRetry((n) => n + 1);
+        }}
+      >
         {t("إعادة المحاولة", "Retry")}
       </button>
     </div>

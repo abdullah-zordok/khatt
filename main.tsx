@@ -36,7 +36,6 @@ import {
   initial,
   valid,
   variable,
-  faces,
   change,
   family,
   css,
@@ -47,6 +46,7 @@ import {
   type Spec,
 } from "./domain";
 import { ready, draw } from "./draw";
+import { observeSpecimen, retryFailedFonts } from "./fontLoading";
 import "./style.css";
 import BalanceLab from "./BalanceLab";
 import TitleFit from "./TitleFit";
@@ -90,11 +90,6 @@ window.addEventListener("pagehide", (e) => {
   if (!e.persisted) release();
 });
 
-const sheet = document.createElement("style");
-sheet.textContent =
-  fonts.map((_, i) => faces(i, 400)).join("") +
-  [2, 6, 7].map((i) => faces(i, 700)).join("");
-document.head.append(sheet);
 let en = false;
 const t = (a: string, b: string) => (en ? b : a);
 const num = (n: number) =>
@@ -275,10 +270,7 @@ function Preview({
           ) : error ? (
             <button
               onClick={() => {
-                sheet.textContent = sheet.textContent!.replace(
-                  /\.woff2(?:\?retry=\d+)?/g,
-                  ".woff2?retry=" + Date.now(),
-                );
+                retryFailedFonts();
                 again(retry + 1);
               }}
             >
@@ -937,6 +929,8 @@ function App() {
                     <div
                       key={i}
                       className={"entry " + (s.font === i ? "selected" : "")}
+                      ref={observeSpecimen}
+                      style={{ "--specimen": family(i) } as React.CSSProperties}
                     >
                       <button
                         aria-current={s.font === i ? "true" : undefined}
@@ -946,7 +940,7 @@ function App() {
                           {i < 9 ? num(0) : null}
                           {num(i + 1)}
                         </small>
-                        <span style={{ fontFamily: family(i) }}>{name(i)}</span>
+                        <span>{name(i)}</span>
                       </button>
                       {fav(i)}
                     </div>
@@ -1170,12 +1164,16 @@ function App() {
             {!match.length && empty}
             <div className="gallery">
               {match.map((i) => (
-                <article key={i} className="fontStrip">
+                <article
+                  key={i}
+                  className="fontStrip"
+                  ref={observeSpecimen}
+                  style={{ "--specimen": family(i) } as React.CSSProperties}
+                >
                   <div
                     className="glyphPrint"
                     dir="rtl"
                     style={{
-                      fontFamily: family(i),
                       fontWeight: change(s, i).w,
                     }}
                   >
@@ -1204,7 +1202,6 @@ function App() {
                       className="example"
                       dir={s.dir}
                       style={{
-                        fontFamily: family(i),
                         fontWeight: change(s, i).w,
                       }}
                     >
@@ -1262,7 +1259,6 @@ function App() {
                     className="digits"
                     dir="ltr"
                     style={{
-                      fontFamily: family(i),
                       fontWeight: change(s, i).w,
                     }}
                   >
@@ -1489,10 +1485,7 @@ function App() {
                           limit={lineLimit}
                           retry={proofRetry}
                           reload={() => {
-                            sheet.textContent = sheet.textContent!.replace(
-                              /\.woff2(?:\?retry=\d+)?/g,
-                              ".woff2?retry=" + Date.now(),
-                            );
+                            retryFailedFonts();
                             refreshProof(proofRetry + 1);
                           }}
                         />

@@ -253,6 +253,10 @@ small,
   font-size: 25px;
   font-weight: 500;
 }
+.entry:is(.selected, [data-near], :focus-within) button:first-child > span,
+.fontStrip:is([data-near], :focus-within) :is(.glyphPrint, .example, .digits) {
+  font-family: var(--specimen);
+}
 .entry .icon {
   color: #707070;
 }
