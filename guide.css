@@ -225,7 +225,15 @@
 @media (max-width: 560px) {
   .guideMenu {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .guideMenu a {
+    display: grid;
+    align-items: center;
+    line-height: 1.4;
+    padding: 5px 1px;
+    overflow-wrap: anywhere;
   }
 }
 @media (max-width: 740px) {
@@ -266,6 +274,10 @@
 @media (max-width: 560px) {
   .proofModes a {
     flex: 1;
+    font-size: 14px;
+    line-height: 1.4;
+    min-width: 0;
+    overflow-wrap: anywhere;
     padding-inline: 4px;
   }
   .guideLab:has(.proofModes) .guideSource {

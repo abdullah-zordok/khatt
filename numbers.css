@@ -1,0 +1,253 @@
+.numberProof {
+  max-width: 1170px;
+  margin: auto;
+}
+.numberProof p {
+  margin-block: 0;
+}
+.numLedgers article {
+  padding: 0;
+  border: none;
+}
+.numTitle,
+.numWidth span,
+.numLedgers h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.numTitle {
+  padding: 4px 0 20px;
+  border-bottom: 2px solid #111;
+}
+.numTitle p,
+.numTools small,
+.numHint,
+.numOutput details {
+  color: #555;
+}
+.numWorkspace {
+  display: grid;
+  grid-template-columns: minmax(238px, 26%) minmax(0, 1fr);
+  gap: 4%;
+  padding-top: 24px;
+}
+.numTools,
+.numOutput,
+.numLedgers article {
+  min-width: 0;
+}
+.numTools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.numTools textarea {
+  resize: vertical;
+  line-height: 1.45;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.numTools label {
+  font-weight: 800;
+}
+.numTools .numToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+.numToggle input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+}
+.numTools .numWidth {
+  gap: 0;
+  margin-top: 6px;
+}
+.numWidth input[type="range"] {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.numToggle bdi,
+.numWidth bdi {
+  color: var(--red);
+}
+.numRuler {
+  position: fixed;
+  visibility: hidden;
+  inset: 0;
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
+.numRuler span {
+  display: block;
+  width: max-content;
+}
+.numLedgers {
+  display: grid;
+  gap: 24px;
+}
+.numLedgers h2 {
+  font-size: 18px;
+  padding: 8px 12px;
+  background: #111;
+  color: white;
+}
+.numLedgers h2 bdi {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+.numLine {
+  width: 100%;
+  padding: 0;
+  gap: 4px;
+  direction: ltr;
+  background: transparent;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+}
+.numFrame {
+  flex: none;
+  display: grid;
+  line-height: 1.75;
+  align-items: center;
+  overflow: hidden;
+  background: var(--soft);
+  white-space: pre;
+  text-align: left;
+}
+.numFrame span:first-child {
+  justify-self: end;
+}
+.numFrame span:last-child {
+  box-shadow: inset 1px 0 #c32618a3;
+  min-height: 1.75em;
+}
+.numDelta {
+  width: 42px;
+  overflow-wrap: anywhere;
+  color: var(--red);
+  font-weight: 800;
+  font-size: 14px;
+}
+.numLine[data-excess="0"] .numDelta {
+  color: #333;
+}
+.numAbsent {
+  color: var(--red);
+  overflow-wrap: anywhere;
+}
+.numTest {
+  padding: 12px 0;
+  font-size: 14px;
+}
+.numTest bdi {
+  font-weight: 800;
+}
+.numHint {
+  border-top: 1px solid #111;
+  padding-top: 12px;
+  margin-top: 10px;
+}
+.numOutput details {
+  margin-top: 8px;
+}
+.numOutput summary {
+  min-height: 44px;
+  font-weight: 800;
+  padding: 8px 0;
+  color: #111;
+}
+@media (max-width: 900px) {
+  .numWorkspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding-top: 14px;
+  }
+  .numTools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 18px;
+    align-items: center;
+  }
+  .numTools textarea {
+    grid-row: 2/5;
+    grid-column: 1;
+  }
+  .numTools small:first-of-type {
+    grid-column: 1;
+    grid-row: 5;
+  }
+  .numTools .numWidth {
+    grid-column: 2;
+    grid-row: 1/3;
+    margin-top: 0;
+  }
+  .numTools .numToggle,
+  .numTools .numSave {
+    grid-column: 2;
+  }
+  .numTools [role="alert"] {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 560px) {
+  .numTitle {
+    padding-bottom: 10px;
+  }
+  .guideLab .numTitle h1 {
+    font-size: 21px;
+  }
+  .numTitle p,
+  .numTools small,
+  .numTools .numToggle {
+    font-size: 13px;
+  }
+  .numTitle .numExport {
+    font-size: 13px;
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .numTools {
+    gap: 4px 12px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .numTools textarea {
+    font-size: 17px;
+  }
+  .numTools .numToggle {
+    gap: 4px;
+  }
+  .numTools .numWidth span {
+    font-size: 14px;
+    gap: 2px;
+  }
+  .numTools .numSave {
+    padding-inline: 4px;
+  }
+  .numTools .numToggle bdi {
+    font-size: 12px;
+  }
+  .numLedgers {
+    gap: 12px;
+  }
+  .numTest {
+    padding: 6px 0;
+    font-size: 13px;
+  }
+  .numDelta {
+    font-size: 13px;
+  }
+  .numLedgers h2 {
+    font-size: 16px;
+    padding: 4px 9px;
+  }
+}

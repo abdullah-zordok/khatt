@@ -16,6 +16,7 @@ import SubtitleLab from "./SubtitleLab";
 import UIProof from "./UIProof";
 import "./guide.css";
 
+const NumberProof = lazy(() => import("./NumberProof"));
 const BatchProof = lazy(() => import("./BatchProof"));
 const key = "khatt-project-guide-v1";
 const sample = "بَيْنَ السُّطُورِ حِكَايَةٌ — Design 2026";
@@ -116,7 +117,7 @@ export default function ProjectGuide({
           aria-current={
             page === 8 + i
               ? "page"
-              : page === 12 && i === 1
+              : (page === 12 || page === 13) && i === 1
                 ? "location"
                 : undefined
           }
@@ -273,9 +274,9 @@ export default function ProjectGuide({
       {sourceLine}
       {status}
       {lab(css, true)}
-      {(page === 9 || page === 12) && (
+      {[8, 9, 12, 13].includes(page) && (
         <div className="proofModes" role="navigation" aria-label={labels[9]}>
-          {[9, 12].map((id) => (
+          {[9, 12, 13].map((id) => (
             <a
               key={id}
               href={paths[id]}
@@ -289,10 +290,27 @@ export default function ProjectGuide({
             >
               {id === 9
                 ? t("عبارة واحدة", "Single phrase")
-                : t("مجموعة أزرار", "Button matrix")}
+                : id === 12
+                  ? t("مجموعة أزرار", "Button matrix")
+                  : labels[13]}
             </a>
           ))}
         </div>
+      )}
+      {page === 13 && (
+        <Suspense
+          fallback={<p role="status">{t("جارٍ التحميل…", "Loading…")}</p>}
+        >
+          <NumberProof
+            key={body.font + "-" + body.w}
+            body={body}
+            en={en}
+            ready={!loading && !error}
+            failed={error}
+            revision={source.revision}
+            modified={recipe !== source.value}
+          />
+        </Suspense>
       )}
       {page === 12 && (
         <Suspense

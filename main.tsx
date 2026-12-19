@@ -48,8 +48,8 @@ import {
 import { ready, draw } from "./draw";
 import { observeSpecimen, retryFailedFonts } from "./fontLoading";
 import "./style.css";
-import BalanceLab from "./BalanceLab";
-import TitleFit from "./TitleFit";
+const BalanceLab = React.lazy(() => import("./BalanceLab"));
+const TitleFit = React.lazy(() => import("./TitleFit"));
 import { smallest, largest } from "./fitTitle";
 import { WrapProof } from "./WrapProof";
 import Coverage from "./CoveragePanel";
@@ -88,18 +88,29 @@ const traits = [
 ];
 import { addFont, release } from "./local";
 import { defaults } from "./recipes";
-import RecipePanel from "./RecipePanel";
+const RecipePanel = React.lazy(() => import("./RecipePanel"));
 window.addEventListener("pagehide", (e) => {
   if (!e.persisted) release();
 });
 
 let en = false;
 const t = (a: string, b: string) => (en ? b : a);
-const num = (n: number) =>
-  n.toLocaleString(en ? "en-US" : "ar-EG", {
-    useGrouping: false,
-    maximumFractionDigits: 2,
-  });
+// Begin both font requests before React lays out the canvas. Avoid competing
+// with the critical script on a cold connection. Preview handles retry.
+if (location.pathname === "/") void ready(initial).catch(() => {});
+const formatters = new Map<string, Intl.NumberFormat>();
+function num(n: number) {
+  const locale = en ? "en-US" : "ar-EG";
+  if (!formatters.has(locale))
+    formatters.set(
+      locale,
+      new Intl.NumberFormat(locale, {
+        useGrouping: false,
+        maximumFractionDigits: 2,
+      }),
+    );
+  return formatters.get(locale)!.format(n);
+}
 const name = (i: number) => (en ? fonts[i].en : fonts[i].ar);
 const presets = [
   "خَطّ",
@@ -123,6 +134,7 @@ const paths = [
   "/subtitles",
   "/handoff",
   "/proofs/batch",
+  "/proofs/numbers",
 ];
 const current = () => Math.max(0, paths.indexOf(location.pathname));
 type Saved = { title: string; s: Spec; group?: string };
@@ -585,6 +597,7 @@ function App() {
     t("النصوص الزمنية", "Subtitles"),
     t("التسليم", "Handoff"),
     t("فحص الأزرار", "Button matrix"),
+    t("محاذاة الأرقام", "Number alignment"),
   ];
   useEffect(() => {
     const back = () => show(current());
@@ -1373,41 +1386,53 @@ function App() {
                   )}
                 </div>
                 {within(containerWidth, 64, 1920) && (
-                  <TitleFit
-                    en={en}
-                    sync={sync}
-                    width={containerWidth}
-                    limit={lineLimit}
-                    retry={proofRetry}
-                    samples={cols.map((c) => ({
-                      ...s,
-                      font: c.font,
-                      w: c.w,
-                      size: c.size,
-                      line: c.line,
-                    }))}
-                    commit={(sizes) => {
-                      columns(cols.map((c, i) => ({ ...c, size: sizes[i] })));
-                      set({ ...s, size: sizes[0] });
-                    }}
-                  />
+                  <React.Suspense
+                    fallback={
+                      <p role="status">{t("جارٍ التحميل…", "Loading…")}</p>
+                    }
+                  >
+                    <TitleFit
+                      en={en}
+                      sync={sync}
+                      width={containerWidth}
+                      limit={lineLimit}
+                      retry={proofRetry}
+                      samples={cols.map((c) => ({
+                        ...s,
+                        font: c.font,
+                        w: c.w,
+                        size: c.size,
+                        line: c.line,
+                      }))}
+                      commit={(sizes) => {
+                        columns(cols.map((c, i) => ({ ...c, size: sizes[i] })));
+                        set({ ...s, size: sizes[0] });
+                      }}
+                    />
+                  </React.Suspense>
                 )}
                 {within(containerWidth, 64, 1920) && (
-                  <BalanceLab
-                    selection={balanceSelection}
-                    select={setBalanceSelection}
-                    samples={cols.map((c) => ({
-                      ...s,
-                      font: c.font,
-                      w: c.w,
-                      size: c.size,
-                      line: c.line,
-                    }))}
-                    width={containerWidth}
-                    retry={proofRetry}
-                    en={en}
-                    copy={copy}
-                  />
+                  <React.Suspense
+                    fallback={
+                      <p role="status">{t("جارٍ التحميل…", "Loading…")}</p>
+                    }
+                  >
+                    <BalanceLab
+                      selection={balanceSelection}
+                      select={setBalanceSelection}
+                      samples={cols.map((c) => ({
+                        ...s,
+                        font: c.font,
+                        w: c.w,
+                        size: c.size,
+                        line: c.line,
+                      }))}
+                      width={containerWidth}
+                      retry={proofRetry}
+                      en={en}
+                      copy={copy}
+                    />
+                  </React.Suspense>
                 )}
                 <div className="wrapIndex" ref={indexProof} />
               </>
@@ -1553,14 +1578,18 @@ function App() {
               )}
               <ArrowUpRight />
             </button>
-            <RecipePanel
-              r={recipe}
-              set={setRecipe}
-              en={en}
-              copy={copy}
-              text={s.text}
-              importFont={openFont}
-            />
+            <React.Suspense
+              fallback={<p role="status">{t("جارٍ التحميل…", "Loading…")}</p>}
+            >
+              <RecipePanel
+                r={recipe}
+                set={setRecipe}
+                en={en}
+                copy={copy}
+                text={s.text}
+                importFont={openFont}
+              />
+            </React.Suspense>
           </>
         )}
         {page === 4 && (
