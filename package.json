@@ -30,6 +30,7 @@
     "playwright": "latest",
     "pngjs": "^7",
     "prettier": "^3.10.2",
+    "terser": "5.51.4",
     "typescript": "^5.9",
     "vite": "^7"
   }
