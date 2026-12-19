@@ -57,8 +57,8 @@ import { discardMessage } from "./projects";
 import { missing as missingFonts } from "./library";
 import PosterStudio, { newPoster } from "./PosterStudio";
 import TypeLab from "./TypeLab";
-import ProjectGuide from "./ProjectGuide";
 import { systemDefault, switchFamily } from "./system";
+const ProjectGuide = React.lazy(() => import("./ProjectGuide"));
 const proofs = [
   "بَيَانٌ",
   "هَنْدَسَة",
@@ -121,6 +121,9 @@ const paths = [
   "/system",
   "/posters",
   "/guide",
+  "/proofs",
+  "/subtitles",
+  "/handoff",
 ];
 const current = () => Math.max(0, paths.indexOf(location.pathname));
 type Saved = { title: string; s: Spec; group?: string };
@@ -428,6 +431,10 @@ function App() {
   const [english, language] = state(false);
   en = english;
   const [page, show] = state(current);
+  const visitedGuide = useRef(false);
+  useEffect(() => {
+    if (page >= 8) visitedGuide.current = true;
+  }, [page]);
   const [s, set] = state(initial);
   const [draft, setDraft] = state<ReturnType<typeof newPoster> | null>(null);
   const poster = React.useMemo(() => draft ?? newPoster(s, en), [draft, s, en]);
@@ -578,6 +585,9 @@ function App() {
     t("النظام", "System"),
     t("ملصقات", "Posters"),
     t("دليل الخطوط", "Type guide"),
+    t("اختبار الواجهة", "UI proof"),
+    t("النصوص الزمنية", "Subtitles"),
+    t("التسليم", "Handoff"),
   ];
   useEffect(() => {
     const back = () => show(current());
@@ -794,7 +804,7 @@ function App() {
         <a
           href={paths[i]}
           key={i}
-          aria-current={i === page ? "page" : undefined}
+          aria-current={i === page || (i === 8 && page > 8) ? "page" : undefined}
           onClick={(e) => {
             if (!e.ctrlKey && !e.metaKey) {
               e.preventDefault();
@@ -840,6 +850,7 @@ function App() {
             <button
               className="red"
               onClick={() => {
+                if (page >= 8) return nav(11);
                 if (page !== 7) return nav(5);
                 const download =
                   document.querySelector<HTMLButtonElement>(".getPoster");
@@ -851,7 +862,7 @@ function App() {
               }}
             >
               <Download />
-              {labels[5]}
+              {page >= 8 ? labels[11] : labels[5]}
             </button>
           </div>
           {stacked && navigation}
@@ -866,7 +877,22 @@ function App() {
         </p>
       )}
       <main>
-        {page === 8 && <ProjectGuide en={en} copy={copy} />}
+        {(page >= 8 || visitedGuide.current) && (
+          <div hidden={page < 8}>
+            <React.Suspense
+              fallback={<p role="status">{t("جارٍ التحميل…", "Loading…")}</p>}
+            >
+              <ProjectGuide
+                en={en}
+                copy={copy}
+                page={page}
+                nav={nav}
+                labels={labels}
+                paths={paths}
+              />
+            </React.Suspense>
+          </div>
+        )}
         {page === 6 && (
           <TypeLab
             value={system}
@@ -887,7 +913,7 @@ function App() {
             go={nav}
           />
         )}
-        {page !== 0 && page !== 6 && page !== 7 && (
+        {page > 0 && page < 6 && (
           <div className="heading">
             <h1>{labels[page]}</h1>
             <button onClick={() => nav(0)}>

@@ -20,3 +20,13 @@ Open the local URL printed by the development server. The production build is in
 This portfolio demo runs in the browser. Use sample data only.
 
 [Asset credits and licensing](ASSETS.md)
+
+## Project guide and subtitles
+
+Open `/guide` to select a saved pairing, adjust the heading weight and save a local guide revision. Reopen a missing font using the original licensed file. The browser checks its fingerprint and supported weight. The file stays in memory. The guide and subtitle draft use separate storage keys.
+
+- `/proofs` uses the guide's role at the chosen reference width. Check the 48 px button, 56 px field and wrapping headline after font loading. Horizontal overflow is measured from the laid-out text. Ink bounds are an estimate. Inspect Arabic marks visually.
+- `/subtitles` accepts text entry or local SRT (UTF-8, or UTF-16 with BOM, 256 KiB, 150 cues, 500 UTF-16 units per cue). Use two-digit hours from 00 to 23 and three millisecond digits. Save in tab before refreshing. Undo is in memory. Splitting retains the outer timestamps and requires entering the cut time manually.
+- `/handoff` downloads the guide CSS, a plain-text warning report and WebVTT. Non-empty lines and valid intervals in start order are required. Overlap is reported separately. The preview simulates text only, at 640 × 360 or 360 × 640 before display scaling. Players may override cue styles. No font binaries are exported.
+
+Run `node --experimental-strip-types --test qa/captions.test.mjs` in addition to `npm test`. After a build, `node qa/lab.mjs dist qa/regression-output final` serves the build on loopback port 5712 with local rewrites, tests Chrome and saves isolated evidence. The `extra` argument instead of `final` runs a 150-cue load and the poster pack regression. Both browser checks require Chrome and Python 3 with the standard library.

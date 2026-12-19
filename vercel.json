@@ -1,1 +1,1 @@
-{"rewrites":[{"source":"/(fonts|compare|pairing|collection|export|system|posters)","destination":"/index.html"}]}
+{"rewrites":[{"source":"/(fonts|compare|pairing|collection|export|system|posters|guide|proofs|subtitles|handoff)","destination":"/index.html"}]}

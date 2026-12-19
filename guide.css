@@ -35,3 +35,209 @@
   border-radius: 4px;
   font-size: 16px;
 }
+.guideMenu,
+.caseTitle,
+.guideLab .row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guideMenu {
+  border-bottom: 1px solid #111;
+  gap: 0;
+}
+.guideMenu a {
+  color: inherit;
+  text-decoration: none;
+  padding: 10px 18px;
+  font-weight: 800;
+  min-height: 46px;
+}
+.guideMenu a[aria-current],
+.guideMenu a:hover {
+  color: white;
+  background: #111;
+}
+.guideSource {
+  color: #555;
+  padding: 14px 0 22px;
+  overflow-wrap: anywhere;
+}
+.guideLab :is(input, textarea, select),
+.relinkGuide input {
+  padding: 8px 12px;
+  min-height: 46px;
+  border: 1px solid #aaa;
+  max-width: 100%;
+  width: 100%;
+}
+.guideLab :is(label, .labTools),
+.relinkGuide {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.guideLab .labTools,
+.relinkGuide {
+  gap: 16px;
+  align-self: start;
+}
+.guideLab .labTools {
+  position: sticky;
+  top: 16px;
+}
+.guideLab small {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.guideLab .labWarning,
+.guideLab [role="alert"],
+.relinkGuide [role="alert"] {
+  color: var(--red);
+  font-weight: 800;
+}
+.proofLayout {
+  display: grid;
+  grid-template-columns: minmax(260px, 26%) minmax(0, 1fr);
+  gap: 5%;
+}
+.proofCases article {
+  border-top: 1px solid var(--rule);
+  padding: 12px 0 22px;
+}
+.caseTitle {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.caseTitle b {
+  font-size: 18px;
+}
+.proofScroll {
+  overflow: auto;
+  background: var(--soft);
+  padding: 18px;
+}
+.proofScroll > div {
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  padding-inline: 16px;
+  white-space: pre;
+}
+.proofText {
+  overflow: hidden;
+  min-width: 0;
+  unicode-bidi: isolate;
+}
+.proofText i {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}
+.example0 {
+  height: 48px;
+  background: #111;
+  color: white;
+  text-align: center;
+}
+.example1 {
+  height: 56px;
+  background: white;
+  box-shadow: inset 0 0 0 1px #111;
+}
+.proofScroll .example2 {
+  white-space: pre-wrap;
+  padding: 0;
+}
+.relinkGuide {
+  max-width: 580px;
+  overflow-wrap: anywhere;
+}
+.guideControls {
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 30%);
+}
+.guideControls > :not(label) {
+  grid-column: 1/-1;
+}
+.guideControls label:nth-of-type(2) {
+  grid-column: 2;
+  grid-row: 1;
+}
+@media (max-width: 780px) {
+  .proofLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .guideLab .labTools {
+    position: static;
+    gap: 10px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .labTools > :not(label),
+  .labTools label:first-of-type {
+    grid-column: 1/-1;
+  }
+  .guideMenu a {
+    font-size: 14px;
+    flex: 1;
+    text-align: center;
+    padding: 10px 4px;
+  }
+  .proofScroll {
+    padding: 10px 0;
+  }
+  .guideLab h1,
+  .relinkGuide h1 {
+    font-size: 24px;
+  }
+  .guideControls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guideControls label:nth-of-type(2) {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+.handoff article {
+  border-block-start: 1px solid var(--rule);
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.handoff article p {
+  white-space: pre-wrap;
+  font-size: 20px;
+}
+.handoff pre {
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--soft);
+  padding: 10px;
+}
+.handoff summary {
+  min-height: 44px;
+  font-weight: 800;
+}
+@media (max-width: 560px) {
+  .guideMenu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 740px) {
+  .handoff .capDesk {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .handoff .capDesk > div {
+    width: 100%;
+  }
+  .handoff .capScreen {
+    order: -1;
+  }
+}
