@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { startInArabic } from "./language.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { resolve, extname, sep } from "node:path";
@@ -53,6 +54,7 @@ const root = "http://127.0.0.1:5712",
 let browser;
 try {
   browser = await chromium.launch({ channel: "chrome" });
+  startInArabic(browser);
   const page = async (width = 390) => {
     const context = await browser.newContext({
       viewport: { width, height: 900 },

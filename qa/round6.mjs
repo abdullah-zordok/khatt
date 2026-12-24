@@ -74,7 +74,7 @@ export async function round6(browser, root) {
       }),
     );
   });
-  const storage = () => p.evaluate(() => JSON.stringify({ ...localStorage }));
+  const storage = () => p.evaluate(() => JSON.stringify({ ...localStorage, "khatt-lang": undefined }));
   const before = await storage();
   for (const en of [false, true])
     for (const width of [1440, 768, 390, 360]) {

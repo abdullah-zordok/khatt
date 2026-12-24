@@ -29,7 +29,7 @@ export async function round5(p, browser, root) {
       name + " overflow",
     );
   };
-  const storage = () => p.evaluate(() => JSON.stringify({ ...localStorage }));
+  const storage = () => p.evaluate(() => JSON.stringify({ ...localStorage, "khatt-lang": undefined }));
   const text = "لُغَةٌ حَيَّةٌ · ڭ ڭ ڠ · 2026 / Font";
   await p.goto(root);
   const before = await storage();
@@ -143,7 +143,8 @@ export async function round5(p, browser, root) {
     /Noto Naskh Arabic/,
   );
   await btn("تصدير");
-  await q("canvas").waitFor();
+  await q(".exportSizes button").nth(1).click();
+  await q('canvas[style*="visible"][width="1080"]').waitFor();
   const downloaded = p.waitForEvent("download");
   await btn("تنزيل PNG");
   const file = resolve("qa/regression-output/round5/sample.png");

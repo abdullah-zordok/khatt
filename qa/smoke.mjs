@@ -11,6 +11,7 @@ import { round7 } from "./round7.mjs";
 import { round6 } from "./round6.mjs";
 import { round5 } from "./round5.mjs";
 import { round4 } from "./round4.mjs";
+import { startInArabic } from "./language.mjs";
 import { round3 } from "./round3.mjs";
 import { preview } from "vite";
 import { chromium } from "playwright";
@@ -39,6 +40,7 @@ try {
         ? local
         : undefined,
   });
+  startInArabic(browser);
   const p = await browser.newPage({
     viewport: { width: 1440, height: 900 },
     permissions: ["clipboard-read", "clipboard-write"],
@@ -123,6 +125,8 @@ try {
   await q(".columns .dark").first().click();
   await p.waitForTimeout(2200);
   await shot("export");
+  await q(".exportSizes button").nth(1).click();
+  await p.locator('canvas[style*="visible"][width="1080"]').waitFor();
   const pending = p.waitForEvent("download");
   await btn("تنزيل PNG");
   const path = resolve("qa/regression-output/sample.png");

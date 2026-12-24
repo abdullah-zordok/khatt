@@ -1,6 +1,7 @@
 // node qa/font-start.mjs <build> <output> [test]
 // No listener. Every browser request is fulfilled from an isolated Vite build.
 import { chromium } from "playwright";
+import { startInArabic } from "./language.mjs";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import assert from "node:assert/strict";
@@ -14,6 +15,7 @@ const rewrite = new RegExp(
 );
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
+startInArabic(browser);
 const errors = [];
 async function open(width, path, block = () => false) {
   const context = await browser.newContext({

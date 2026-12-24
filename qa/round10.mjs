@@ -13,7 +13,7 @@ export async function round10(browser, root, phase = "final") {
     errors = [],
     folder = resolve("qa/regression-output/round10");
   p.on("pageerror", (e) => errors.push(e.message));
-  const store = () => p.evaluate(() => JSON.stringify({ ...localStorage }));
+  const store = () => p.evaluate(() => JSON.stringify({ ...localStorage, "khatt-lang": undefined }));
   const data = () =>
     p.evaluate(
       () => JSON.parse(localStorage.getItem("khatt-posters-v1")).items,

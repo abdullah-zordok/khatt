@@ -13,7 +13,7 @@ export async function round8(browser, root) {
     dlg = q(".packDialog"),
     fields = q(".posterEdit textarea"),
     send = q(".packDownload");
-  const storage = () => p.evaluate(() => JSON.stringify({ ...localStorage }));
+  const storage = () => p.evaluate(() => JSON.stringify({ ...localStorage, "khatt-lang": undefined }));
   const ready = () => q(".getPoster:enabled").waitFor();
   const open = async () => {
     await q(".packTrigger").press("Enter");

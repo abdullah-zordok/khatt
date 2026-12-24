@@ -132,13 +132,14 @@ export async function round4(p, root) {
   const file = readFileSync(await (await download).path(), "utf8");
   assert.equal(file, output);
   await btn("نسخ CSS");
-  assert.equal(
-    (await p.evaluate(() => navigator.clipboard.readText())).replaceAll(
-      "\r",
-      "",
-    ),
-    file,
-  );
+  // The copy opens with a note about the font files, then the exact CSS.
+  const [note, ...copied] = (
+    await p.evaluate(() => navigator.clipboard.readText())
+  )
+    .replaceAll("\r", "")
+    .split("\n");
+  assert.match(note, /^\/\* .*\/fonts.* \*\/$/);
+  assert.equal(copied.join("\n"), file);
   await btn("اختيار أ");
   await btn("عرض CSS");
   assert.match(await q(".compareSystems dialog pre").innerText(), /Aref Ruqaa/);

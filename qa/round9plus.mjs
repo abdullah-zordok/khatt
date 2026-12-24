@@ -22,7 +22,7 @@ export async function round9plus(browser, root) {
   };
   incoming.project.title = "حُرُوف";
   incoming.project.body = "مِنَ الحِبْرِ إِلَى الوَرَق";
-  const store = () => p.evaluate(() => JSON.stringify({ ...localStorage }));
+  const store = () => p.evaluate(() => JSON.stringify({ ...localStorage, "khatt-lang": undefined }));
   const ready = () => q(".getPoster:enabled").waitFor();
   const compare = q(".launchCompare"),
     review = q(".projectReview"),

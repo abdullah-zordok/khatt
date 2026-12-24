@@ -20,7 +20,7 @@ export async function round9(browser, root) {
   const a = await context(),
     b = await context(),
     q = (s) => b.locator(s);
-  const store = (p) => p.evaluate(() => JSON.stringify({ ...localStorage }));
+  const store = (p) => p.evaluate(() => JSON.stringify({ ...localStorage, "khatt-lang": undefined }));
   async function shot(name) {
     await b.evaluate(async () => {
       await document.fonts.ready;

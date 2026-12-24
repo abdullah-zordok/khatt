@@ -26,7 +26,7 @@ export async function round12(browser, root, phase = "final") {
   const open = () => q(".seriesTrigger").tap(),
     esc = () => p.keyboard.press("Escape"),
     ready = () => q(".seriesDownload:enabled").waitFor();
-  const stored = () => p.evaluate(() => JSON.stringify({ ...localStorage }));
+  const stored = () => p.evaluate(() => JSON.stringify({ ...localStorage, "khatt-lang": undefined }));
   const hashes = () =>
     q(".previewSizes canvas").evaluateAll((cs) => cs.map((c) => c.toDataURL()));
   async function shot(n) {

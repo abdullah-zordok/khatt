@@ -1,3 +1,4 @@
+import { startInArabic } from "./language.mjs";
 import { preview } from "vite";
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
@@ -15,6 +16,7 @@ try {
   browser = await chromium.launch({
     executablePath: existsSync(chromium.executablePath()) ? undefined : local,
   });
+  startInArabic(browser);
   const root = server.resolvedUrls.local[0];
   if (process.argv[2] === "before") {
     const p = await browser.newPage({

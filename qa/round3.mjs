@@ -109,13 +109,14 @@ export async function round3(p, root) {
   assert.equal(JSON.parse(json).recipe.parts[0].id, "aref-ruqaa");
   assert.equal(css.match(/clamp\(/g).length, 4);
   await btn("نسخ CSS");
-  assert.equal(
-    (await p.evaluate(() => navigator.clipboard.readText())).replaceAll(
-      "\r",
-      "",
-    ),
-    css,
-  );
+  // The copy opens with a note about the font files, then the exact CSS.
+  const [note, ...copied] = (
+    await p.evaluate(() => navigator.clipboard.readText())
+  )
+    .replaceAll("\r", "")
+    .split("\n");
+  assert.match(note, /^\/\* .*\/fonts.* \*\/$/);
+  assert.equal(copied.join("\n"), css);
   await btn("مجلّة");
   const upload = (buffer) =>
     q(".labSettings input[type=file]").setInputFiles({
