@@ -61,14 +61,43 @@ export async function zipImages(
     names.some((name) => !/^[-a-z0-9]{1,80}\.png$/.test(name))
   )
     throw Error("names");
+  return store(
+    names,
+    async (index) => {
+      const png = await encode(index);
+      if (!png.size || png.type !== "image/png" || png.size > 0x10000000)
+        throw Error("png");
+      return png;
+    },
+    progress,
+  );
+}
+export function zipFiles(entries: { name: string; blob: Blob }[]) {
+  const names = entries.map((e) => e.name);
+  if (
+    !names.length ||
+    new Set(names).size !== names.length ||
+    names.some((name) => !/^(?:[a-z0-9-]{1,40}\/)*[A-Za-z0-9.-]{1,80}$/.test(name)) ||
+    entries.some((e) => !e.blob.size)
+  )
+    throw Error("names");
+  return store(
+    names,
+    async (i) => entries[i].blob,
+    () => {},
+  );
+}
+async function store(
+  names: string[],
+  encode: (index: number) => Promise<Blob>,
+  progress: (finished: number) => void,
+) {
   const files: BlobPart[] = [],
     directory: BlobPart[] = [];
   let offset = 0,
     length = 0;
   for (const [index, filename] of names.entries()) {
     const png = await encode(index);
-    if (!png.size || png.type !== "image/png" || png.size > 0x10000000)
-      throw Error("png");
     const crc = await crc32(png);
     const name = new TextEncoder().encode(filename);
     const header = new DataView(new ArrayBuffer(30));

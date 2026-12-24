@@ -315,13 +315,6 @@ canvas {
   bottom: 4px;
   font: 11px monospace;
 }
-.g1 {
-  border-top-style: dashed;
-}
-.g2 {
-  color: var(--red);
-  opacity: 0.65;
-}
 .actual {
   position: absolute;
   bottom: 10px;
@@ -835,9 +828,6 @@ dialog textarea {
   font-size: 14px;
   color: color-mix(in srgb, currentColor 70%, transparent);
   left: 4px;
-}
-.g2 {
-  border-color: #c32618aa;
 }
 .actual {
   font:
@@ -1951,5 +1941,140 @@ button[aria-pressed="true"]:focus-visible,
 @media (max-height: 480px) {
   .editorHead .quickOut {
     position: static;
+  }
+}
+
+/* Font guides, mark inspection and the web font package */
+.lens,
+.lens .field {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.lens.zoomed {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.lens.zoomed canvas {
+  cursor: grab;
+}
+.lens.zoomed canvas:active {
+  cursor: grabbing;
+}
+.board .stage .actual {
+  inset-inline: auto;
+  left: auto;
+  right: 4px;
+}
+.lens.zoomed:focus-visible {
+  outline-offset: -3px;
+}
+.lens.zoomed canvas {
+  position: sticky;
+  top: 0;
+  left: 0;
+}
+.guide.limit {
+  border-top-style: dashed;
+}
+.guide.alef {
+  border-color: color-mix(in srgb, currentColor 34%, transparent);
+}
+.guide.base {
+  color: var(--red);
+  border-color: #c32618aa;
+}
+.stage .guide span {
+  font:
+    600 13px/1.4 Cairo,
+    "Cairo Latin",
+    sans-serif;
+  bottom: 2px;
+  white-space: nowrap;
+}
+.guide.base span {
+  color: inherit;
+}
+.stage .markNote {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  max-width: calc(100% - 12px);
+  margin: 0;
+  padding: 2px 9px;
+  background: #fff;
+  color: #111;
+  border: 1px solid var(--rule);
+  font-size: 13px;
+  line-height: 1.6;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.markNote i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: none;
+}
+.inspectBar {
+  display: flex;
+  align-items: center;
+  gap: 6px 26px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.inspectBar .slider {
+  flex: 1 1 220px;
+}
+.inspectBar p {
+  flex: 2 1 300px;
+  margin: 0;
+  font-size: 14px;
+}
+.export .getKit {
+  margin-bottom: 12px;
+}
+.kitNote {
+  position: fixed;
+  z-index: 5;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 16px;
+  background: #111;
+  color: #fff;
+}
+.kitNote p {
+  margin: 0;
+  min-width: 0;
+}
+.kitNote .icon {
+  background: none;
+  color: inherit;
+}
+@media (max-width: 620px) {
+  .kitNote {
+    flex-wrap: wrap;
+    width: calc(100vw - 24px);
+  }
+  .kitNote p {
+    flex: 1 1 calc(100% - 60px);
+  }
+  .kitNote .red {
+    order: 1;
+    flex: 1 1 100%;
+  }
+  .editor .toolbar :is(button, .icon, button:not(.icon)) {
+    width: clamp(33px, 9.6vw, 44px);
+  }
+  .editor .toolbar input[type="color"] {
+    width: clamp(28px, 8vw, 40px);
   }
 }

@@ -30,6 +30,8 @@ import {
   ArrowUpRight,
   ChevronDown,
   PenLine,
+  ZoomIn,
+  Package,
 } from "lucide-react";
 import {
   fonts,
@@ -45,7 +47,8 @@ import {
   within,
   type Spec,
 } from "./domain";
-import { ready, draw } from "./draw";
+import { ready, draw, markColor } from "./draw";
+import { kitFiles, needsFonts, webKit } from "./webKit";
 import { observeSpecimen, retryFailedFonts } from "./fontLoading";
 import "./style.css";
 const BalanceLab = React.lazy(() => import("./BalanceLab"));
@@ -93,7 +96,12 @@ window.addEventListener("pagehide", (e) => {
   if (!e.persisted) release();
 });
 
+// The interface language outlives the visit. Samples keep their own direction.
+const languageKey = "khatt-lang";
 let en = false;
+try {
+  en = localStorage.getItem(languageKey) === "en";
+} catch {}
 const t = (a: string, b: string) => (en ? b : a);
 // Begin both font requests before React lays out the canvas. Avoid competing
 // with the critical script on a cold connection. Preview handles retry.
@@ -137,6 +145,17 @@ const paths = [
   "/proofs/numbers",
 ];
 const current = () => Math.max(0, paths.indexOf(location.pathname));
+// A sample sent to export with the box it was seen in, and the columns that
+// shared its size.
+type Source = { s: Spec; box?: number[]; others?: Spec[] };
+function enlarged([w, h]: number[]) {
+  const longest = Math.max(w, h);
+  const times = Math.max(
+    1,
+    Math.min(Math.round(2160 / longest), Math.floor(4096 / longest)),
+  );
+  return [w * times, h * times];
+}
 type Saved = { title: string; s: Spec; group?: string };
 type Library = { v: 1; favs: number[]; items: Saved[] };
 function read(): Library {
@@ -182,22 +201,36 @@ function Icon({
     </button>
   );
 }
+const zooms = { min: 1, max: 4 };
 function Preview({
   s,
   guides = false,
   dims,
+  reference,
   transparent = false,
   others = [],
   setImage,
+  sized,
+  inspect = false,
+  zoom = 1,
 }: {
   s: Spec;
   guides?: boolean;
   dims?: number[];
+  reference?: number[];
   transparent?: boolean;
   others?: Spec[];
   setImage?: (c: HTMLCanvasElement | null) => void;
+  sized?: (box: number[]) => void;
+  inspect?: boolean;
+  zoom?: number;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const lens = useRef<HTMLDivElement>(null);
+  const paint = useRef<() => ReturnType<typeof draw>>(undefined);
+  const drawnZoom = useRef(zoom);
+  const frame = useRef(0);
   const [info, set] = state<ReturnType<typeof draw>>();
   const [error, fail] = state("");
   const [retry, again] = state(0);
@@ -209,12 +242,28 @@ function Preview({
         Math.round(e.contentRect.height),
       ]),
     );
-    observer.observe(ref.current!.parentElement!);
-    return () => observer.disconnect();
+    observer.observe(stage.current!);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame.current);
+    };
   }, []);
   const [w, h] = dims || box;
   useLayoutEffect(() => {
+    if (!dims && w && h) sized?.([w, h]);
+  }, [w, h]);
+  // Zooming keeps the point in the middle of the view where it is.
+  useLayoutEffect(() => {
+    const l = lens.current!,
+      from = drawnZoom.current;
+    drawnZoom.current = zoom;
+    if (from === zoom) return;
+    l.scrollLeft = ((l.scrollLeft + w / 2) / from) * zoom - w / 2;
+    l.scrollTop = ((l.scrollTop + h / 2) / from) * zoom - h / 2;
+  }, [zoom]);
+  useLayoutEffect(() => {
     let live = true;
+    paint.current = undefined;
     setImage?.(null);
     set(undefined);
     fail("");
@@ -231,8 +280,9 @@ function Preview({
       () => {
         if (!live) return;
         try {
-          const c = ref.current!;
-          set(
+          const c = ref.current!,
+            l = lens.current!;
+          paint.current = () =>
             draw(
               c,
               s,
@@ -241,10 +291,18 @@ function Preview({
               transparent,
               dims ? 1 : Math.min(2, devicePixelRatio),
               others,
-            ),
-          );
+              {
+                reference,
+                marks: inspect,
+                zoom,
+                x: l.scrollLeft,
+                y: l.scrollTop,
+              },
+            );
+          set(paint.current());
           setImage?.(c);
         } catch {
+          paint.current = undefined;
           fail("size");
         }
       },
@@ -255,9 +313,45 @@ function Preview({
     return () => {
       live = false;
     };
-  }, [JSON.stringify([s, others]), w, h, transparent, retry, en]);
+  }, [
+    JSON.stringify([s, others, reference]),
+    w,
+    h,
+    transparent,
+    retry,
+    en,
+    inspect,
+    zoom,
+  ]);
+  const lines = !info
+    ? []
+    : info.lines > 1
+      ? Array.from({ length: info.lines }, (_, i) => ({
+          kind: "base",
+          at: i * info.step,
+          label: i ? "" : t("خط الأساس", "Baseline"),
+        }))
+      : [
+          {
+            kind: "limit",
+            at: -info.ascent,
+            label: t("أعلى حدّ الخط", "Font ascent"),
+          },
+          {
+            kind: "alef",
+            at: -info.alef,
+            label: t("ارتفاع الألف", "Alef height"),
+          },
+          { kind: "base", at: 0, label: t("خط الأساس", "Baseline") },
+          {
+            kind: "limit",
+            at: info.descent,
+            label: t("أسفل حدّ الخط", "Font descent"),
+          },
+        ];
   return (
     <div
+      ref={stage}
       className={"stage " + (transparent ? "checks" : "")}
       style={{
         backgroundColor: transparent ? "" : s.paper,
@@ -266,12 +360,69 @@ function Preview({
         width: dims && w && h ? "min(100%, " + (65 * w) / h + "vh)" : undefined,
       }}
     >
-      <canvas
-        ref={ref}
-        role="img"
-        aria-label={s.text}
-        style={{ visibility: info ? "visible" : "hidden" }}
-      />
+      <div
+        ref={lens}
+        className={"lens " + (zoom > 1 ? "zoomed" : "")}
+        dir="ltr"
+        {...(zoom > 1 && {
+          tabIndex: 0,
+          role: "group",
+          "aria-label": t(
+            "معاينة مكبّرة. حرّكها بالأسهم أو بالسحب.",
+            "Zoomed preview. Drag it or use the arrow keys to move.",
+          ),
+        })}
+        onScroll={() => {
+          cancelAnimationFrame(frame.current);
+          frame.current = requestAnimationFrame(() => paint.current?.());
+        }}
+        onPointerDown={(e) => {
+          // Touch already scrolls. Leave the mouse its scrollbars.
+          if (zoom === 1 || e.pointerType !== "mouse" || e.button) return;
+          if (!(e.target instanceof HTMLCanvasElement)) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          const l = e.currentTarget;
+          if (!l.hasPointerCapture(e.pointerId)) return;
+          l.scrollLeft -= e.movementX;
+          l.scrollTop -= e.movementY;
+        }}
+      >
+        <div
+          className="field"
+          style={zoom > 1 ? { width: w * zoom, height: h * zoom } : undefined}
+        >
+          <canvas
+            ref={ref}
+            role="img"
+            aria-label={s.text}
+            style={{
+              visibility: info ? "visible" : "hidden",
+              ...(zoom > 1 && { width: w, height: h }),
+            }}
+          />
+          {info &&
+            guides &&
+            lines.map(({ kind, at, label }, i) => {
+              const top = info.baseline + at;
+              return (
+                top > 0 &&
+                top < h && (
+                  <div
+                    key={i}
+                    className={"guide " + kind}
+                    style={{ top: top * zoom }}
+                  >
+                    {(info.size >= 90 || kind === "base") && label && (
+                      <span dir={en ? "ltr" : "rtl"}>{label}</span>
+                    )}
+                  </div>
+                )
+              );
+            })}
+        </div>
+      </div>
       {!info && (
         <div className="notice">
           {!s.text.trim() ? (
@@ -298,19 +449,24 @@ function Preview({
           )}
         </div>
       )}
-      {info &&
-        guides &&
-        info.lines === 1 &&
-        [-info.up, -info.up * 0.53, 0, info.down].map((v, i) => (
-          <div
-            key={i}
-            className={"guide g" + i}
-            style={{ top: info.baseline + v }}
-          >
-            <span>{["A", "x", "0", "D"][i]}</span>
-          </div>
-        ))}
-      {info && !dims && (
+      {info && inspect && (
+        <p className="markNote" dir={en ? "ltr" : "rtl"}>
+          {info.marks === "split" ? (
+            <>
+              <i style={{ background: markColor(s) }} />
+              {t("التشكيل", "Vowel marks")}
+            </>
+          ) : info.marks === "none" ? (
+            t("النص بلا تشكيل", "No vowel marks in this text")
+          ) : (
+            t(
+              "هذا الخط يدمج التشكيل بالحروف، فلا نلوّنه. التكبير متاح.",
+              "This font merges marks with letters, so they stay uncoloured. Zoom still works.",
+            )
+          )}
+        </p>
+      )}
+      {info && !dims && zoom === 1 && (
         <small className="actual" dir="ltr">
           {num(info.size)} px
         </small>
@@ -376,7 +532,7 @@ function Controls({ s, patch }: { s: Spec; patch: Patch }) {
           min={f.range[0]}
           max={f.range[1]}
           value={s.w}
-          set={(w) => patch({ w })}
+          set={(w) => patch({ w, wish: w })}
         />
       ) : (
         <label>
@@ -384,7 +540,9 @@ function Controls({ s, patch }: { s: Spec; patch: Patch }) {
           <select
             disabled={f.range.length === 1}
             value={s.w}
-            onChange={(e) => patch({ w: +e.target.value })}
+            onChange={(e) =>
+              patch({ w: +e.target.value, wish: +e.target.value })
+            }
           >
             {f.range.map((w) => (
               <option key={w} value={w}>
@@ -436,14 +594,20 @@ function App() {
     watchBar,
     () => stackedBar.matches,
   );
-  const [english, language] = state(false);
+  const [english, setEnglish] = state(en);
   en = english;
+  function language(next: boolean) {
+    setEnglish(next);
+    try {
+      localStorage.setItem(languageKey, next ? "en" : "ar");
+    } catch {}
+  }
   const [page, show] = state(current);
   const visitedGuide = useRef(false);
   useEffect(() => {
     if (page >= 8) visitedGuide.current = true;
   }, [page]);
-  const [s, set] = state(initial);
+  const [s, set] = state<Spec>(initial);
   const [draft, setDraft] = state<ReturnType<typeof newPoster> | null>(null);
   const poster = React.useMemo(() => draft ?? newPoster(s, en), [draft, s, en]);
   useEffect(() => {
@@ -567,10 +731,21 @@ function App() {
       loading(false);
     }
   }
-  const [dims, dimensions] = state([1080, 1080]);
+  // Null follows the proportions of the preview the sample came from.
+  const [format, dimensions] = state<number[] | null>(null);
   const [transparent, alpha] = state(false);
-  const [output, target] = state<Spec | null>(null);
-  const out = output || s;
+  const [output, target] = state<Source | null>(null);
+  const out = output?.s || s;
+  const editorBox = useRef(
+    innerWidth > 620 ? [1040, 420] : [innerWidth - 32, 300],
+  );
+  const columnBoxes = useRef<number[][]>([]);
+  const reference = output?.box ?? editorBox.current;
+  const dims = format ?? enlarged(reference);
+  const [inspect, inspecting] = state(false);
+  const [zoom, zooming] = state(1);
+  const [kit, offerKit] = state<{ css: string; s: Spec } | null>(null);
+  const [packing, packingKit] = state(false);
   const [image, setImage] = state<HTMLCanvasElement | null>(null);
   const [modal, dialog] = state("");
   const [input, type] = state("");
@@ -635,8 +810,9 @@ function App() {
       warn(true);
     }
   }
-  function nav(p: number, exportSpec: Spec | null = null) {
-    if (p === 5) target(exportSpec);
+  function nav(p: number, source: Source | null = null) {
+    if (p === 5) target(source);
+    offerKit(null);
     if (page === p) return;
     history.pushState(null, "", paths[p]);
     show(p);
@@ -675,11 +851,67 @@ function App() {
   }
   async function copy(value: string) {
     try {
-      await navigator.clipboard.writeText(value);
-      flash(t("تم النسخ", "Copied"));
+      await navigator.clipboard.writeText(needsFonts(value) ? noted(value) : value);
+      if (!needsFonts(value)) flash(t("تم النسخ", "Copied"));
     } catch {
-      open("manual", value);
+      open("manual", needsFonts(value) ? noted(value) : value);
     }
+    if (needsFonts(value)) offerKit({ css: value, s: page === 5 ? out : s });
+  }
+  function noted(value: string) {
+    return (
+      t(
+        "/* يحتاج هذا الكود ملفات الخط داخل /fonts على موقعك. نزّلها مع الرخصة من خَطّ. */",
+        "/* This CSS needs its font files in /fonts on your site. Download them with the licence from KHATT. */",
+      ) +
+      "\n" +
+      value
+    );
+  }
+  async function downloadKit(value: string, sample: Spec) {
+    packingKit(true);
+    try {
+      const zip = await webKit(value, sample.text, sample.dir);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(zip);
+      a.download = "khatt-web-font.zip";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      offerKit(null);
+      flash(t("نزلت الحزمة", "Package downloaded"));
+    } catch {
+      flash(
+        t(
+          "تعذّر تجهيز الحزمة. تحقّق من الاتصال وأعد المحاولة.",
+          "Could not build the package. Check your connection and retry.",
+        ),
+      );
+    } finally {
+      packingKit(false);
+    }
+  }
+  const inspectBar = inspect && (
+    <div className="inspectBar">
+      <Slider
+        title={t("التكبير", "Zoom")}
+        min={zooms.min}
+        max={zooms.max}
+        step={0.5}
+        value={zoom}
+        set={zooming}
+        unit="×"
+      />
+      <p>
+        {t(
+          "نلوّن بكسلات التشكيل بعد رسم النص، فيبقى شكل الحروف ومكان الحركات كما يظهران عادةً.",
+          "Marks are coloured after the text is drawn, so letter shapes and mark positions stay exactly as they normally appear.",
+        )}
+      </p>
+    </div>
+  );
+  function toggleInspect() {
+    inspecting(!inspect);
+    zooming(1);
   }
   const copyCSS = (
     <button className="outline" onClick={() => copy(css(page === 5 ? out : s))}>
@@ -1031,7 +1263,15 @@ function App() {
                 </div>
               </div>
               <div className="board">
-                <Preview s={s} guides={guides} />
+                <Preview
+                  s={s}
+                  guides={guides}
+                  inspect={inspect}
+                  zoom={inspect ? zoom : 1}
+                  sized={(box) => {
+                    editorBox.current = box;
+                  }}
+                />
                 <div className="toolbar">
                   <div
                     className="row"
@@ -1067,6 +1307,13 @@ function App() {
                   >
                     <Grid2x2 />
                   </Icon>
+                  <Icon
+                    title={t("فحص التشكيل", "Inspect marks")}
+                    active={inspect}
+                    click={toggleInspect}
+                  >
+                    <ZoomIn />
+                  </Icon>
                   <div className="row colors">
                     {(["ink", "paper"] as const).map((k) => (
                       <input
@@ -1090,6 +1337,7 @@ function App() {
                   </div>
                 </div>
               </div>
+              {inspectBar}
               {textBox}
               <div className={"drawer " + (expanded ? "expanded" : "")}>
                 <div className="mobile">
@@ -1318,6 +1566,12 @@ function App() {
                 {sync ? <Check /> : <Scaling />}
                 {t("مزامنة المقاسات", "Sync sizes")}
               </button>
+              {!wrapping && (
+                <button aria-pressed={inspect} onClick={toggleInspect}>
+                  <ZoomIn />
+                  {t("فحص التشكيل", "Inspect marks")}
+                </button>
+              )}
               <button aria-pressed={pinned} onClick={() => pin(!pinned)}>
                 <Pin />
                 {t("تثبيت الأول", "Pin first")}
@@ -1340,6 +1594,7 @@ function App() {
                 {t("إضافة خط", "Add font")}
               </button>
             </div>
+            {!wrapping && inspectBar}
             {wrapping && (
               <>
                 <div className="wrapSettings">
@@ -1401,6 +1656,7 @@ function App() {
                         ...s,
                         font: c.font,
                         w: c.w,
+                        wish: c.wish,
                         size: c.size,
                         line: c.line,
                       }))}
@@ -1424,6 +1680,7 @@ function App() {
                         ...s,
                         font: c.font,
                         w: c.w,
+                        wish: c.wish,
                         size: c.size,
                         line: c.line,
                       }))}
@@ -1453,9 +1710,13 @@ function App() {
                   ...s,
                   font: c.font,
                   w: c.w,
+                  wish: c.wish,
                   size: c.size,
                   line: c.line,
                 };
+                const others = sync
+                  ? cols.map((o) => ({ ...sample, font: o.font, w: o.w }))
+                  : [];
                 function update(p: Partial<Spec>) {
                   const next = { ...sample, ...p };
                   if (i === 0) apply(next);
@@ -1500,6 +1761,7 @@ function App() {
                                 ...s,
                                 font: next[0].font,
                                 w: next[0].w,
+                                wish: next[0].wish,
                                 size: next[0].size,
                                 line: next[0].line,
                               });
@@ -1527,15 +1789,12 @@ function App() {
                     ) : (
                       <Preview
                         s={sample}
-                        others={
-                          sync
-                            ? cols.map((o) => ({
-                                ...sample,
-                                font: o.font,
-                                w: o.w,
-                              }))
-                            : []
-                        }
+                        others={others}
+                        inspect={inspect}
+                        zoom={inspect ? zoom : 1}
+                        sized={(box) => {
+                          columnBoxes.current[i] = box;
+                        }}
                       />
                     )}
                     <Controls s={sample} patch={update} />
@@ -1546,7 +1805,11 @@ function App() {
                       <button
                         className="dark"
                         onClick={() => {
-                          nav(5, sample);
+                          nav(5, {
+                            s: sample,
+                            others,
+                            box: columnBoxes.current[i],
+                          });
                         }}
                       >
                         {labels[5]}
@@ -1687,13 +1950,15 @@ function App() {
               <Preview
                 s={out}
                 dims={dims}
+                reference={reference}
+                others={output?.others}
                 transparent={transparent}
                 setImage={setImage}
               />
               <p>
                 {t(
-                  "يُصغّر النص تلقائيًا عند الحاجة ليلائم الصورة.",
-                  "Text scales down to fit as needed.",
+                  "هذه هي الصورة التي ستنزّلها. الأسطر مقسّمة كما في المعاينة، ويصغر النص إن ضاق المقاس.",
+                  "This is the exact image you download. Lines break as in the preview. Text shrinks only if the format is too shallow.",
                 )}
               </p>
             </section>
@@ -1703,6 +1968,14 @@ function App() {
                 role="group"
                 aria-label={t("مقاس الصورة", "Image size")}
               >
+                <button
+                  aria-pressed={!format}
+                  onClick={() => dimensions(null)}
+                >
+                  {output?.box
+                    ? t("كما في المقارنة", "As in Compare")
+                    : t("كما في المحرّر", "As in the editor")}
+                </button>
                 {[
                   [1080, 1080],
                   [1080, 1920],
@@ -1711,7 +1984,7 @@ function App() {
                   <button
                     dir="ltr"
                     key={d.join()}
-                    aria-pressed={dims.join() === d.join()}
+                    aria-pressed={format?.join() === d.join()}
                     onClick={() => dimensions(d)}
                   >
                     {d.map(num).join(" × ")}
@@ -1770,12 +2043,30 @@ function App() {
                 <pre dir="ltr">{css(out)}</pre>
               </details>
               <p>
-                {t(
-                  "ضع ملفات الخط ورخصته في مجلد",
-                  "Place font files and license in",
-                )}{" "}
+                {local(out.font)
+                  ? t(
+                      "يحتاج الكود ملف خطك في هذا المجلد على موقعك",
+                      "The CSS needs your font file in this folder on your site",
+                    )
+                  : t(
+                      "لا يعمل الكود وحده على موقع آخر. يحتاج ملفات الخط في مجلد",
+                      "The CSS does not work alone on another site. It needs the font files in",
+                    )}{" "}
                 <bdi>/fonts</bdi>
               </p>
+              {!local(out.font) && (
+                <button
+                  className="dark getKit"
+                  disabled={packing}
+                  onClick={() => downloadKit(css(out), out)}
+                >
+                  <Package />
+                  {t(
+                    "تنزيل CSS مع الخطوط والرخصة ZIP",
+                    "Download CSS, fonts and licence (ZIP)",
+                  )}
+                </button>
+              )}
               {local(out.font) ? (
                 <p>
                   {t(
@@ -2037,6 +2328,35 @@ function App() {
           <button className="red">{t("تأكيد", "Confirm")}</button>
         </form>
       </dialog>
+      {kit && (
+        <div className="kitNote" role="status">
+          <p>
+            <strong>{t("نُسخ الكود.", "CSS copied.")}</strong>{" "}
+            {kitFiles(kit.css).files.length
+              ? t(
+                  "يحتاج ملفات الخط في موقعك ليعمل.",
+                  "It needs the font files on your site to work.",
+                )
+              : t(
+                  "ضع ملف خطك في موقعك بالاسم المكتوب في الكود.",
+                  "Put your own font file on your site under the name in the CSS.",
+                )}
+          </p>
+          {kitFiles(kit.css).files.length > 0 && (
+            <button
+              className="red"
+              disabled={packing}
+              onClick={() => downloadKit(kit.css, kit.s)}
+            >
+              <Package />
+              {t("نزّلها مع الرخصة", "Download with licence")}
+            </button>
+          )}
+          <Icon title={t("إغلاق", "Close")} click={() => offerKit(null)}>
+            <X />
+          </Icon>
+        </div>
+      )}
       {msg && (
         <div className="toast" role="status">
           {msg}

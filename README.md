@@ -21,6 +21,16 @@ This portfolio demo runs in the browser. Use sample data only.
 
 [Asset credits and licensing](ASSETS.md)
 
+## Editor, export and web fonts
+
+- The export page draws the file you download. "As in the editor" keeps the shape of the preview, and every other format keeps its line breaks.
+- The editor guides show the ascent and descent stored in the font file, the baseline and the measured height of the alef. Text on several lines shows one baseline per line.
+- "Inspect marks" zooms in and colours vowel marks after the text is drawn. Letter shapes and mark positions are not changed. If a font prints different letters without the marks, they stay uncoloured and the page says so.
+- Copied CSS needs its font files. "Download CSS, fonts and licence" gives a ZIP with relative paths, the OFL text and a preview page. Fonts you import yourself are not included.
+- The chosen weight and the interface language are remembered.
+
+After a build, `node qa/studio.mjs` checks all of this in Arabic and English at 1440 and 390 px.
+
 ## Project guide and subtitles
 
 Open `/guide` to select a saved pairing, adjust the heading weight and save a local guide revision. Reopen a missing font using the original licensed file. The browser checks its fingerprint and supported weight. The file stays in memory. The guide and subtitle draft use separate storage keys.

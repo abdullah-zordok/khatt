@@ -677,3 +677,64 @@ test("wrap overrides follow pre-wrap without changing existing CSS", () => {
   }
   assert.ok(!wrapCSS(wrapSpec).includes("text-wrap:"));
 });
+
+import { weightMemory, withoutMarks } from "../domain.ts";
+test("the chosen weight returns after a font that lacks it", () => {
+  const naskh = { ...initial, w: 650 };
+  const reem = change(naskh, 4);
+  assert.equal(reem.w, 400);
+  assert.ok(valid(reem));
+  assert.equal(change(reem, 0).w, 650);
+  assert.equal(change(change(change(naskh, 2), 5), 1).w, 650);
+  // An explicit new choice replaces the remembered one.
+  assert.equal(change({ ...change(reem, 0), w: 500, wish: 500 }, 0).w, 500);
+  // Samples saved before the field existed still load.
+  assert.ok(valid(initial));
+  assert.equal(valid({ ...initial, wish: "650" }), false);
+  const recall = weightMemory();
+  assert.equal(recall(0, 4, 650), 400);
+  assert.equal(recall(1, 4, 700), 400);
+  assert.equal(recall(0, 1, 400), 650);
+  assert.equal(recall(0, 1, 300), 300);
+  const c = switchFamily(systemDefault, 0, 5, recall);
+  assert.equal(c.recipe.parts[0].w, 400);
+  assert.equal(switchFamily(c, 0, 1, recall).recipe.parts[0].w, 650);
+});
+test("only vowel marks are removed, never dots, hamza or madda", () => {
+  assert.equal(withoutMarks("مَدِينَةُ الحُرُوفِ"), "مدينة الحروف");
+  assert.equal(withoutMarks("ٱلرَّحْمَٰن"), "ٱلرحمن");
+  assert.equal(withoutMarks("آأإؤئپچگڭ — Font 2026"), "آأإؤئپچگڭ — Font 2026");
+  assert.equal(withoutMarks("ا\u0653ا\u0654ا\u0655"), "ا\u0653ا\u0654ا\u0655");
+});
+import { kitFiles, localCSS, previewPage, needsFonts } from "../webKit.ts";
+import { zipFiles } from "../pack.ts";
+import { pairCSS as pairedCSS } from "../recipes.ts";
+import { existsSync } from "node:fs";
+test("web package lists real files and licences for every built-in font", () => {
+  for (let i = 0; i < builtins; i++) {
+    const code = css(change(initial, i));
+    assert.ok(needsFonts(code));
+    const { files, licences } = kitFiles(code);
+    assert.equal(files.length, 2);
+    assert.equal(licences.length, 1);
+    for (const f of [...files, ...licences])
+      assert.ok(existsSync(new URL("../public/fonts/" + f, import.meta.url)), f);
+    assert.doesNotMatch(localCSS(code), /url\("\//);
+  }
+  const pair = kitFiles(pairedCSS(defaults));
+  assert.equal(pair.files.length, 4);
+  assert.equal(pair.licences.length, 2);
+  assert.deepEqual(
+    kitFiles('@font-face { src: url("/fonts/khatt-0123.woff2"); }'),
+    { files: [], licences: [] },
+  );
+  const page = previewPage(pairedCSS(defaults), "<b>حُروف</b>", "rtl");
+  assert.match(page, /class="khatt-title">&lt;b&gt;حُروف/);
+  assert.match(page, /class="khatt-body"/);
+});
+test("package archive refuses unsafe names", async () => {
+  const blob = new Blob(["x"]);
+  assert.ok((await zipFiles([{ name: "fonts/a.woff2", blob }])).size > 100);
+  for (const name of ["../a.css", "/a.css", "a b.css", "fonts\\a.css"])
+    await assert.rejects(async () => zipFiles([{ name, blob }]));
+});
