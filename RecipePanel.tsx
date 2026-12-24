@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   fonts,
   family,
-  weight,
+  weightMemory,
   variable,
   contrast,
   initial,
@@ -39,6 +39,7 @@ export default function RecipePanel({
       useGrouping: false,
       maximumFractionDigits: 2,
     });
+  const recall = useRef(weightMemory());
   const [saved, list] = useState(readRecipes);
   const [message, say] = useState("");
   const [deleting, confirm] = useState(-1);
@@ -200,7 +201,7 @@ export default function RecipePanel({
                 value={s.font}
                 onChange={(e) => {
                   const j = +e.target.value;
-                  update(i, { id: fonts[j].id, w: weight(j, s.w) });
+                  update(i, { id: fonts[j].id, w: recall.current(i, j, s.w) });
                 }}
               >
                 {fonts.map((f, j) => (

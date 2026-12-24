@@ -136,12 +136,24 @@ export const initial = {
   ink: "#111111",
   paper: "#ffffff",
 };
-export type Spec = typeof initial;
-export const change = (s: Spec, font: number) => ({
-  ...s,
-  font,
-  w: weight(font, s.w),
-});
+// `wish` is the weight the person chose. A font without it shows its nearest
+// weight in `w`, and the choice returns with the next font that has it.
+export type Spec = typeof initial & { wish?: number };
+export const change = (s: Spec, font: number): Spec => {
+  const wish = s.wish ?? s.w;
+  return { ...s, font, w: weight(font, wish), wish };
+};
+// The same memory for the strict recipe files, which only store `w`.
+export function weightMemory() {
+  const kept = new Map<number, { shown: number; wish: number }>();
+  return (slot: number, font: number, w: number) => {
+    const last = kept.get(slot);
+    const wish = last?.shown === w ? last.wish : w;
+    const shown = weight(font, wish);
+    kept.set(slot, { shown, wish });
+    return shown;
+  };
+}
 export const within = (n: number, min: number, max: number) =>
   Number.isInteger(n) && n >= min && n <= max;
 export function valid(s: any): s is Spec {
@@ -152,6 +164,7 @@ export function valid(s: any): s is Spec {
     within(s.font, 0, fonts.length - 1) &&
     within(s.w, 1, 1000) &&
     weight(s.font, s.w) === s.w &&
+    (s.wish === undefined || within(s.wish, 1, 1000)) &&
     within(s.size, 16, 320) &&
     typeof s.line === "number" &&
     s.line >= 1.2 &&
@@ -210,6 +223,11 @@ export function isolate(text: string) {
     (run) => "\u2066" + run + "\u2069",
   );
 }
+// Vowel marks and Quranic signs. Letter dots, hamza and madda are part of the
+// letters, so they are not in this set.
+const vowels =
+  /[\u0610-\u061a\u064b-\u0652\u0656-\u065f\u0670\u06d6-\u06dc\u06df-\u06e4\u06e7\u06e8\u06ea-\u06ed\u08d3-\u08e1\u08e3-\u08ff]/g;
+export const withoutMarks = (text: string) => text.replace(vowels, "");
 export function wrap(
   text: string,
   width: number,

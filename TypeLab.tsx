@@ -14,7 +14,15 @@ import {
   Tablet,
   Code2,
 } from "lucide-react";
-import { contrast, fonts, initial, family, variable, local } from "./domain";
+import {
+  contrast,
+  fonts,
+  initial,
+  family,
+  variable,
+  local,
+  weightMemory,
+} from "./domain";
 import { readRecipes, resolveRecipe, type Recipe } from "./recipes";
 import {
   type SystemConfig,
@@ -88,6 +96,7 @@ export default function TypeLab({
   const [box, resize] = useState(0);
   const [height, measure] = useState(0);
   const [reload, retry] = useState(0);
+  const recall = useRef(weightMemory());
   const frame = useRef<HTMLDivElement>(null),
     page = useRef<HTMLDivElement>(null),
     result = useRef<HTMLDialogElement>(null);
@@ -383,7 +392,7 @@ export default function TypeLab({
                       value={idx}
                       aria-label={label}
                       onChange={(e) =>
-                        update(switchFamily(c, i, +e.target.value))
+                        update(switchFamily(c, i, +e.target.value, recall.current))
                       }
                     >
                       {fonts.map((f, j) => (

@@ -43,9 +43,16 @@ export function parseSystem(raw: unknown): SystemConfig {
   resolveRecipe(c.recipe);
   return c;
 }
-export function switchFamily(c: SystemConfig, part: number, i: number) {
+export function switchFamily(
+  c: SystemConfig,
+  part: number,
+  i: number,
+  recall?: (slot: number, font: number, w: number) => number,
+) {
   const parts = c.recipe.parts.map((p, j) =>
-    part === j ? { ...p, id: fonts[i].id, w: weight(i, p.w) } : p,
+    part === j
+      ? { ...p, id: fonts[i].id, w: recall ? recall(j, i, p.w) : weight(i, p.w) }
+      : p,
   );
   return { ...c, recipe: { ...c.recipe, parts } };
 }
